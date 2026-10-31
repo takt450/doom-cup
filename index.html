@@ -1,0 +1,1855 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<base target="_blank">
+<title>ドゥームカップ</title>
+<style>
+:root {
+  --bg: #070b08; --bg2: #0b120d; --card: #0f1711; --card2: #162219; --line: #27402e;
+  --text: #f3faf5; --muted: #b4c8b9; --accent: #3ddc6a; --accent2: #8af5a8; --metal: #9fb0a6;
+  --red: #ff5d6c; --yellow: #ffd166;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: radial-gradient(900px 500px at 10% -10%, rgba(61,220,106,.17), transparent 60%),
+              radial-gradient(800px 500px at 100% 110%, rgba(159,176,166,.10), transparent 60%), var(--bg);
+  background-attachment: fixed;
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", "Segoe UI", sans-serif;
+  font-size: 16px; line-height: 1.65; min-height: 100vh; font-weight: 500;
+}
+#app { max-width: 560px; margin: 0 auto; padding: 18px 14px 80px; }
+body.gm #app { max-width: 1040px; }
+h1 { font-size: 26px; margin: 0; letter-spacing: .12em; text-shadow: 0 0 18px rgba(61,220,106,.35); }
+h2 { font-size: 18px; font-weight: 800; margin: 0 0 10px; }
+h3 { font-size: 15px; font-weight: 800; margin: 0 0 8px; color: var(--accent2); letter-spacing: .04em; }
+p { margin: 0 0 8px; }
+a { color: var(--accent2); }
+.muted { color: var(--muted); font-weight: 600; }
+.small { font-size: 13.5px; }
+.center { text-align: center; }
+.hdr { text-align: center; padding: 10px 0 14px; }
+.hdr .eyebrow { color: var(--accent); font-size: 12px; font-weight: 700; letter-spacing: .22em; }
+.hdr .sub { color: var(--muted); font-size: 14px; font-weight: 600; margin-top: 6px; }
+.hdr .plate { height: 2px; margin: 12px auto 0; width: 120px; background: linear-gradient(90deg, transparent, var(--metal), transparent); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+.card.hl { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(61,220,106,.22) inset; }
+.card.ok { border-color: var(--accent); }
+.card.warn { border-color: var(--yellow); }
+.card.bad { border-color: var(--red); }
+.banner { border-radius: 14px; padding: 12px 14px; margin-bottom: 14px; background: var(--card2); border: 1px solid var(--line); text-align: center; }
+.banner.on { border-color: var(--accent); background: linear-gradient(135deg, rgba(61,220,106,.16), rgba(159,176,166,.08)); }
+.banner b { color: var(--accent2); }
+.tabs { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+.tab { flex: 1; min-width: 80px; text-align: center; padding: 10px 8px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg2); color: var(--muted); font-weight: 700; cursor: pointer; font-size: 14px; }
+.tab.on { background: var(--accent); border-color: var(--accent); color: #04140a; }
+label { display: block; font-size: 14px; font-weight: 700; color: var(--muted); margin: 12px 0 4px; }
+input, select, textarea {
+  width: 100%; padding: 11px 12px; font-size: 16px; font-weight: 600; color: var(--text); background: var(--bg2);
+  border: 1px solid var(--line); border-radius: 10px; font-family: inherit;
+}
+textarea { min-height: 120px; resize: vertical; }
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+.btn {
+  display: inline-block; min-height: 44px; padding: 10px 18px; border: 0; border-radius: 12px; cursor: pointer;
+  background: var(--accent); color: #04140a; font-weight: 800; font-size: 15px; font-family: inherit; text-align: center;
+}
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn.block { display: block; width: 100%; }
+.btn.big { min-height: 54px; font-size: 17px; }
+.btn.ghost { background: transparent; border: 1px solid var(--line); color: var(--text); font-weight: 700; }
+.btn.metal { background: var(--metal); color: #0a120d; }
+.btn.red { background: var(--red); color: #fff; }
+.btn.sm { min-height: 34px; padding: 5px 12px; font-size: 13px; border-radius: 9px; }
+.row { display: flex; gap: 8px; align-items: stretch; flex-wrap: wrap; }
+.row > input { flex: 1; min-width: 120px; }
+.row > select { flex: 1; min-width: 100px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { display: inline-block; padding: 3px 10px; border-radius: 999px; background: var(--card2); border: 1px solid var(--line); font-size: 13px; font-weight: 700; color: var(--text); }
+.chip.on { background: var(--accent); border-color: var(--accent); color: #04140a; font-weight: 700; }
+.chip.g { border-color: var(--accent); color: var(--accent2); }
+.chip.r { border-color: var(--red); color: var(--red); }
+.chip.y { border-color: var(--yellow); color: var(--yellow); }
+.chip.m { border-color: var(--metal); color: var(--metal); }
+.chip:empty { display: none; }
+.timer { font-variant-numeric: tabular-nums; font-weight: 800; }
+.note { color: var(--muted); font-size: 13.5px; font-weight: 600; }
+.count { text-align: center; }
+.count .num { font-size: 48px; line-height: 1.1; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; text-shadow: 0 0 22px rgba(61,220,106,.35); }
+.count .lbl { color: var(--muted); font-size: 14px; font-weight: 700; letter-spacing: .06em; }
+.bonus { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); text-align: left; }
+.bonus .t { font-weight: 700; margin-bottom: 8px; }
+.bar { height: 10px; border-radius: 999px; background: var(--bg2); border: 1px solid var(--line); overflow: hidden; }
+.bar > i { display: block; height: 100%; background: linear-gradient(90deg, #1fa84a, #3ddc6a); }
+.bonus .s { display: flex; justify-content: space-between; margin-top: 6px; font-size: 14px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+.bonus.done .t { color: var(--accent2); }
+table { width: 100%; border-collapse: collapse; font-size: 15px; font-weight: 600; }
+th, td { padding: 7px 6px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: middle; }
+th { color: var(--muted); font-weight: 700; font-size: 13px; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+tr.off td { opacity: .5; }
+.tbl th, .tbl td { white-space: nowrap; } /* 狭い画面では表ごと横にスクロールさせ、文字が1字ずつ折れないようにする */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 12px; }
+.stat { background: var(--card2); border-radius: 12px; padding: 10px; text-align: center; border: 1px solid var(--line); }
+.stat b { display: block; font-size: 22px; color: var(--accent); }
+.stat span { font-size: 13px; font-weight: 700; color: var(--muted); }
+.alert { padding: 9px 12px; border-radius: 10px; margin-bottom: 8px; font-size: 14px; border: 1px solid; }
+.alert.red { border-color: var(--red); background: rgba(255,93,108,.12); }
+.alert.orange { border-color: var(--yellow); background: rgba(255,209,102,.1); }
+.alert.info { border-color: var(--line); background: var(--card2); }
+textarea.code-in { min-height: 84px; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 14px; word-break: break-all; }
+details { margin-bottom: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+summary { cursor: pointer; font-weight: 700; color: var(--accent2); }
+.rules { margin: 4px 0 0; padding-left: 20px; }
+.rules li { margin-bottom: 8px; font-weight: 600; }
+.prize { display: flex; align-items: baseline; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); font-weight: 700; }
+.prize .pl { color: var(--accent2); font-weight: 800; min-width: 4.5em; }
+.prize .arrow { color: var(--metal); }
+.prize .pv { flex: 1; min-width: 0; }
+.prize.lot { display: block; border-bottom: 0; padding-bottom: 0; }
+.lotlist { list-style: none; margin: 6px 0 0; padding: 0; }
+.lotlist li { display: flex; gap: 6px; padding: 5px 0 5px 2px; font-weight: 700; font-size: 15px; }
+.lotlist .no { color: var(--accent); font-weight: 800; flex: none; }
+.lotlist .tx { min-width: 0; }
+#toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 50; max-width: 92vw; }
+#toast .t { background: #12241a; border: 1px solid var(--metal); color: var(--text); padding: 11px 16px; border-radius: 12px; margin-top: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.5); font-weight: 600; }
+#toast .t.err { border-color: var(--red); background: #33141a; }
+#toast .t.good { border-color: var(--accent); background: #0f2a18; }
+#modal { position: fixed; inset: 0; background: rgba(2,5,3,.76); z-index: 40; display: none; align-items: center; justify-content: center; padding: 16px; }
+#modal.on { display: flex; }
+#modal .box { background: var(--card); border: 1px solid var(--metal); border-radius: 16px; padding: 18px; width: 100%; max-width: 560px; max-height: 92vh; overflow: auto; }
+.spin { display: inline-block; width: 16px; height: 16px; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: sp 0.8s linear infinite; vertical-align: -3px; margin-right: 6px; }
+@keyframes sp { to { transform: rotate(360deg); } }
+.names { max-height: 300px; overflow: auto; display: grid; gap: 6px; margin: 10px 0; }
+.name { text-align: left; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg2); color: var(--text); font-size: 16px; font-weight: 700; cursor: pointer; font-family: inherit; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.name.sel { border-color: var(--accent); background: rgba(61,220,106,.16); }
+.opp { text-align: center; padding: 6px 0 2px; }
+.opp .vs { color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .2em; }
+.opp .nm { font-size: 24px; font-weight: 800; word-break: break-all; }
+.code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 30px; font-weight: 800; letter-spacing: .08em; text-align: center; padding: 12px; border-radius: 12px; background: #07140b; border: 1px dashed var(--accent); margin: 6px 0; word-break: break-all; }
+.sect { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 12px; }
+tr.me td { background: rgba(61,220,106,.14); font-weight: 800; }
+tr.tied td { background: rgba(255,209,102,.08); }
+tr.bad td { background: rgba(255,93,108,.12); }
+.pos { color: var(--accent2); }
+.neg { color: var(--red); }
+.cubes { display: flex; gap: 10px; align-items: flex-end; }
+.cubes > div { flex: 1; min-width: 0; }
+.preview { text-align: center; min-height: 26px; margin: 8px 0; font-weight: 700; }
+.gmgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; }
+.mcard { background: var(--card2); border: 1px solid var(--line); border-radius: 14px; padding: 12px; min-width: 0; }
+.mcard.done { border-color: var(--accent); background: rgba(61,220,106,.13); }
+.mcard.done.void { border-color: var(--metal); background: rgba(159,176,166,.10); }
+.mcard .vsl { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 800; font-size: 16px; }
+.mcard .vsl span { word-break: break-all; }
+.btns { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.seg { display: flex; gap: 6px; flex-wrap: wrap; }
+.seg button { flex: 1; min-width: 54px; min-height: 48px; padding: 6px 4px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg2); color: var(--text); font-size: 15px; font-weight: 800; font-family: inherit; cursor: pointer; line-height: 1.3; }
+.seg button small { display: block; font-size: 11.5px; font-weight: 700; color: var(--muted); }
+.seg button.on { background: var(--accent); border-color: var(--accent); color: #04140a; }
+.seg button.on small { color: #04140a; }
+tr.sent td { background: rgba(61,220,106,.13); }
+tr.sent td, tr.sent td * { color: var(--muted); }
+tr.won td { background: rgba(255,209,102,.10); }
+.ck { padding: 4px 0; font-weight: 700; }
+.ck.ok { color: var(--accent2); }
+.ck.ng { color: var(--yellow); }
+.lotnow { text-align: center; font-size: 19px; padding: 14px 12px; border-radius: 12px; border: 1px solid var(--accent); background: rgba(61,220,106,.14); margin: 10px 0; font-weight: 800; }
+.tab .bd { display: inline-block; min-width: 18px; padding: 0 5px; margin-left: 4px; border-radius: 999px; background: var(--red); color: #fff; font-size: 12px; line-height: 18px; }
+@media (max-width: 480px) { .grid2 { grid-template-columns: 1fr; } .tab { min-width: 0; padding: 10px 2px; font-size: 13px; white-space: nowrap; } }
+</style>
+</head>
+<body>
+<div id="app"><div class="card center"><span class="spin"></span>読み込み中…</div></div>
+<div id="toast"></div>
+<div id="modal"></div>
+<script src="config.js"></script>
+<script>
+var BOOT = (function () {
+  var c = window.DC_CONFIG || {};
+  return { mode: /[?&]page=gm(&|$)/.test(location.search) ? 'gm' : 'player', api: String(c.api || '') };
+})();
+
+(function () {
+  'use strict';
+
+  // ============================================================
+  // 小さな道具
+  // ============================================================
+  var $app = document.getElementById('app');
+  var $modal = document.getElementById('modal');
+  var $toast = document.getElementById('toast');
+  var S = {
+    mode: BOOT.mode, pub: null, gm: null, gmPass: '',
+    tab: '', gmTab: '', draft: {}, busy: false, offset: 0, view: null, myId: '', preview: null, edit: '', codeEdit: '',
+    phaseShown: '', sig: '', modal: null, pollT: null, justEntered: '', confirmYes: null
+  };
+  window.__app = { S: S };
+
+  function h(s) {
+    return String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function p2(n) { return ('0' + n).slice(-2); }
+  function jd(ms) { return new Date(ms + 9 * 3600000); }
+  // 時刻の表示。3:59 や 20:30 のように、時は0をつけない
+  function hm(ms) { var d = jd(ms); return d.getUTCHours() + ':' + p2(d.getUTCMinutes()); }
+  // 終了時刻の表示。ちょうど0:00なら「24:00」と書く(大会は 21:00〜24:00 という呼び方なので)
+  function hmEnd(ms) { var d = jd(ms); return (d.getUTCHours() === 0 && d.getUTCMinutes() === 0) ? '24:00' : hm(ms); }
+  var WD = ['日', '月', '火', '水', '木', '金', '土'];
+  function mdw(ms) { var d = jd(ms); return (d.getUTCMonth() + 1) + '/' + d.getUTCDate() + '(' + WD[d.getUTCDay()] + ')'; }
+  function mdhm(ms) { var d = jd(ms); return (d.getUTCMonth() + 1) + '/' + d.getUTCDate() + ' ' + hm(ms); }
+  function longRel(ms) {
+    if (ms <= 0) return 'まもなく';
+    var m = Math.floor(ms / 60000), d = Math.floor(m / 1440), hh = Math.floor((m % 1440) / 60), mm = m % 60;
+    if (d > 0) return d + '日' + hh + '時間';
+    if (hh > 0) return hh + '時間' + p2(mm) + '分';
+    return mm + '分' + p2(Math.floor((ms % 60000) / 1000)) + '秒';
+  }
+  function nowS() { return Date.now() + S.offset; }
+  function dis() { return S.busy ? ' disabled' : ''; }
+
+  function store(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* 使えなくてもよい */ } }
+  function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function sstore(k, v) { try { if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) { /* 使えなくてもよい */ } }
+  function sload(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+
+  function toast(msg, kind) {
+    var el = document.createElement('div');
+    el.className = 't ' + (kind || '');
+    el.textContent = msg;
+    $toast.appendChild(el);
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, kind === 'err' ? 5500 : 3200);
+  }
+
+  // サーバー(Apps Script)の呼び出し。
+  //  ・Apps Script の中で開いているとき: google.script.run
+  //  ・Googleの外(静的ホスティング)で開いているとき: ウェブアプリのURL(BOOT.api)へ POST。
+  //    Content-Type を text/plain にするのは、ブラウザの「事前確認(OPTIONS)」を避けるため(Apps Script は答えられない)。
+  //    credentials: 'omit' で、ブラウザにログイン中のGoogleアカウントの情報を送らない(複数アカウントでも影響を受けない)
+  function callApi(action, payload) {
+    var req = Object.assign({ action: action }, payload || {});
+    if (window.google && google.script && google.script.run) {
+      return new Promise(function (resolve, reject) {
+        google.script.run
+          .withSuccessHandler(function (r) { resolve(r); })
+          .withFailureHandler(function (e) { reject(e); })
+          .api(req);
+      });
+    }
+    if (!/^https:\/\//.test(BOOT.api || '')) return Promise.reject(new Error('サーバーのURLが設定されていません(config.js の api を確認してください)'));
+    if (!window.fetch) return Promise.reject(new Error('このブラウザでは使えません。ブラウザを新しくしてください'));
+    var ctl = window.AbortController ? new AbortController() : null;
+    var timer = ctl ? setTimeout(function () { ctl.abort(); }, 40000) : null;
+    var done = function () { if (timer) clearTimeout(timer); };
+    return fetch(BOOT.api, {
+      method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(req),
+      redirect: 'follow', credentials: 'omit', signal: ctl ? ctl.signal : undefined
+    }).then(function (res) { return res.json(); }).then(function (r) { done(); return r; }, function (e) { done(); throw e; });
+  }
+
+  // ボタンを押したときの呼び出し(二重送信を防ぐ)
+  function run(action, payload, onOk) {
+    if (S.busy) return Promise.resolve(null);
+    S.busy = true;
+    render();
+    return callApi(action, payload).then(function (r) {
+      S.busy = false;
+      if (!r || r.ok === false) { toast((r && r.error) || 'うまくいきませんでした', 'err'); render(); return r; }
+      if (r.now) S.offset = r.now - Date.now();
+      if (onOk) onOk(r);
+      render();
+      return r;
+    }, function () {
+      S.busy = false;
+      toast('通信に失敗しました。もう一度試してください', 'err');
+      render();
+      return null;
+    });
+  }
+
+  function gmRun(action, payload, onOk) {
+    return run(action, Object.assign({ pass: S.gmPass }, payload || {}), function (r) {
+      S.gm = r;
+      if (onOk) onOk(r);
+    });
+  }
+
+  // ============================================================
+  // 時間の判定(サーバーの時計に合わせる)
+  // ============================================================
+  function times() { return (S.gm && S.gm.times) || (S.view && S.view.times) || (S.pub && S.pub.times) || null; }
+  function phaseNow() {
+    var t = times();
+    if (!t) return '';
+    var n = nowS();
+    if (n < t.entryClose) return 'entry';
+    if (n < t.checkinOpen) return 'entry_closed';
+    if (n < t.checkinClose) return 'checkin';
+    if (n < t.siteClose) return 'live';
+    return 'closed';
+  }
+  // mode 'round' は、時間を過ぎたら「時間です」と出す(1回戦の持ち時間の表示用)
+  function cdText(ms, mode) {
+    if (mode === 'round') return ms <= 0 ? '' : '残り ' + longRel(ms);
+    return longRel(ms);
+  }
+  function cdSpan(target, mode, cls) { return '<span class="timer' + (cls ? ' ' + cls : '') + '" data-cd="' + target + '"' + (mode ? ' data-cm="' + mode + '"' : '') + '>' + cdText(target - nowS(), mode) + '</span>'; }
+
+  // ============================================================
+  // 描画の共通部分
+  // ============================================================
+  function render() {
+    var active = document.activeElement;
+    var key = active && active.getAttribute ? active.getAttribute('data-draft') : null;
+    var ss = null, se = null;
+    if (key && active.selectionStart !== undefined) { try { ss = active.selectionStart; se = active.selectionEnd; } catch (e) { ss = null; } }
+    var scrollY = window.pageYOffset;
+
+    var html = '';
+    if (S.mode === 'gm') html = S.gmPass && S.gm ? renderGm() : renderGmLogin();
+    else html = renderLanding();
+    document.body.className = S.mode === 'gm' ? 'gm' : '';
+    $app.innerHTML = html;
+    S.phaseShown = phaseNow();
+
+    renderModal();
+    if (key) {
+      var el = $app.querySelector('[data-draft="' + key + '"]') || $modal.querySelector('[data-draft="' + key + '"]');
+      if (el) { el.focus(); if (ss !== null) { try { el.setSelectionRange(ss, se); } catch (e) { /* select などは無視 */ } } }
+    }
+    if (Math.abs(window.pageYOffset - scrollY) > 2) window.scrollTo(0, scrollY);
+  }
+
+  function renderModal() {
+    if (!S.modal) { $modal.className = ''; $modal.innerHTML = ''; return; }
+    var m = S.modal;
+    var body = typeof m.body === 'function' ? m.body() : m.body;
+    var html = '<div class="box"><h2>' + h(m.title) + '</h2>' + body + '<div class="row" style="margin-top:14px;justify-content:flex-end">';
+    (m.buttons || []).forEach(function (b) {
+      html += '<button class="btn ' + (b.cls || '') + '" data-act="' + b.act + '"' + (b.id ? ' data-id="' + h(b.id) + '"' : '') + dis() + '>' + h(b.label) + '</button>';
+    });
+    html += '</div></div>';
+    $modal.innerHTML = html;
+    $modal.className = 'on';
+  }
+
+  function openConfirm(title, msg, yesLabel, onYes, cls) {
+    S.confirmYes = onYes;
+    S.modal = { title: title, body: '<p>' + h(msg).replace(/\n/g, '<br>') + '</p>', buttons: [{ label: 'やめる', act: 'modalclose', cls: 'ghost' }, { label: yesLabel, act: 'modalyes', cls: cls || '' }] };
+    render();
+  }
+
+  function dv(key, def) { return S.draft[key] !== undefined ? S.draft[key] : (def === undefined ? '' : def); }
+  function inp(key, opts) {
+    opts = opts || {};
+    return '<input data-draft="' + key + '" value="' + h(dv(key, opts.def)) + '"' + (opts.ph ? ' placeholder="' + h(opts.ph) + '"' : '') +
+      (opts.type ? ' type="' + opts.type + '"' : '') + (opts.mode ? ' inputmode="' + opts.mode + '"' : '') +
+      (opts.max ? ' maxlength="' + opts.max + '"' : '') + ' autocomplete="off" autocapitalize="none" spellcheck="false">';
+  }
+  function sel(key, options, def, cls) {
+    var cur = String(dv(key, def));
+    var s = '<select data-draft="' + key + '"' + (cls ? ' class="' + cls + '"' : '') + '>';
+    options.forEach(function (o) {
+      s += '<option value="' + h(o[0]) + '"' + (String(o[0]) === cur ? ' selected' : '') + '>' + h(o[1]) + '</option>';
+    });
+    return s + '</select>';
+  }
+  function ta(key, opts) {
+    opts = opts || {};
+    return '<textarea data-draft="' + key + '"' + (opts.cls ? ' class="' + opts.cls + '"' : '') + (opts.rows ? ' rows="' + opts.rows + '"' : '') +
+      (opts.ph ? ' placeholder="' + h(opts.ph) + '"' : '') + ' autocomplete="off" autocapitalize="none" spellcheck="false">' + h(dv(key, opts.def)) + '</textarea>';
+  }
+  function clearDrafts(prefix) {
+    Object.keys(S.draft).forEach(function (k) { if (k.indexOf(prefix) === 0) delete S.draft[k]; });
+  }
+
+  // ============================================================
+  // 参加者のトップ画面
+  // ============================================================
+  function headerHtml() {
+    var t = S.pub.times;
+    return '<div class="hdr"><div class="eyebrow">MARVEL SNAP</div><h1>' + h(S.pub.title) + '</h1>' +
+      '<div class="sub">' + mdw(t.start) + ' ' + hm(t.start) + '〜' + hmEnd(t.end) + '</div><div class="plate"></div></div>';
+  }
+
+  // 締切は「3:59まで」と表示する(実際の締切時刻はその1分後の 4:00)
+  function bannerHtml(ph) {
+    var t = S.pub.times;
+    var last = t.entryClose - 60000;
+    if (ph === 'entry') return '<div class="banner on">エントリー受付中<br><b>' + mdw(last) + ' ' + hm(last) + '</b> まで(あと ' + cdSpan(t.entryClose) + ')</div>';
+    if (ph === 'entry_closed') return '<div class="banner">エントリーは締め切りました<br>大会は <b>' + mdw(t.start) + ' ' + hm(t.start) + '</b> 開始。<b>' + hm(t.checkinOpen) + '</b> からこのページでログイン・チェックインします</div>';
+    if (ph === 'closed') return '<div class="banner">ご参加ありがとうございました</div>';
+    if (ph === 'checkin') return '<div class="banner on">チェックイン受付中です<br>「ログイン」で自分の名前を選んで、チェックインしてください</div>';
+    if (ph === 'live') return '<div class="banner on">大会中です<br>「ログイン」で自分の名前を選ぶと、対戦相手が見られます</div>';
+    return '<div class="banner on">大会の準備中です。運営からの案内をお待ちください</div>';
+  }
+
+  function countHtml(ph) {
+    var p = S.pub, b = p.bonus;
+    var html = '<div class="card count"><div class="num">' + p.entryCount + '</div><div class="lbl">人がエントリー中</div>';
+    if (b && b.show) {
+      var pct = Math.max(0, Math.min(100, Math.round(b.count / b.threshold * 100)));
+      if (b.reached) {
+        html += '<div class="bonus done"><div class="t">✓ ' + b.threshold + '人達成! 参加賞にクレジットが追加されます</div>' +
+          '<div class="bar"><i style="width:100%"></i></div></div>';
+      } else {
+        html += '<div class="bonus"><div class="t">' + h(b.text) + '</div><div class="bar"><i style="width:' + pct + '%"></i></div>' +
+          '<div class="s"><span>' + b.count + ' / ' + b.threshold + '人</span><span>あと <b>' + b.remaining + '</b> 人</span></div></div>';
+      }
+    }
+    return html + '</div>';
+  }
+
+  function renderLanding() {
+    if (!S.pub) return '<div class="card center"><span class="spin"></span>読み込み中…</div>';
+    var ph = phaseNow();
+    if (S.view && (ph === 'checkin' || ph === 'live')) return renderPlayer();
+    var canLogin = ph === 'entry_closed' || ph === 'checkin' || ph === 'live';
+    var tab = S.tab || (ph === 'checkin' || ph === 'live' ? 'login' : 'entry');
+    if (tab === 'login' && !canLogin) tab = 'entry';
+    var html = headerHtml() + bannerHtml(ph) + countHtml(ph);
+    html += '<div class="tabs">' + (canLogin ? '<div class="tab' + (tab === 'login' ? ' on' : '') + '" data-act="tab" data-id="login">ログイン</div>' : '') +
+      '<div class="tab' + (tab === 'entry' ? ' on' : '') + '" data-act="tab" data-id="entry">エントリー</div>' +
+      '<div class="tab' + (tab === 'rules' ? ' on' : '') + '" data-act="tab" data-id="rules">ルール</div></div>';
+    html += tab === 'rules' ? rulesTab() : (tab === 'login' ? loginTab(ph) : entryTab(ph));
+    if (S.pub.discordUrl) html += '<a class="btn ghost block" href="' + h(S.pub.discordUrl) + '" rel="noopener">Discord のフリーチャットを開く</a>';
+    return html;
+  }
+
+  var CIRCLED = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨', '⑩'];
+  function rulesTab() {
+    var lines = String(S.pub.rulesText || '').split('\n').filter(function (x) { return x.trim(); });
+    var lot = String(S.pub.prizeLottery || '').split('\n').filter(function (x) { return x.trim(); });
+    var html = '<div class="card"><h2>大会のルール</h2><ul class="rules">' +
+      lines.map(function (l) { return '<li>' + h(l) + '</li>'; }).join('') + '</ul></div>';
+    html += '<div class="card"><h2>賞品</h2>' +
+      '<div class="prize"><span class="pl">優勝</span><span class="arrow">⇒</span><span class="pv">' + h(S.pub.prizeChampion || '') + '</span></div>' +
+      '<div class="prize"><span class="pl">準優勝</span><span class="arrow">⇒</span><span class="pv">' + h(S.pub.prizeRunnerUp || '') + '</span></div>' +
+      '<div class="prize lot"><div class="pl">参加賞(抽選)</div><ul class="lotlist">' +
+      lot.map(function (l, i) { return '<li><span class="no">' + (CIRCLED[i] || (i + 1) + '.') + '</span><span class="tx">' + h(l) + '</span></li>'; }).join('') +
+      '</ul></div></div>';
+    return html;
+  }
+
+  function contactHint() {
+    var ct = dv('e_ctype');
+    if (ct === 'X') return 'Xのユーザー名(@の後ろ)。<b>DMを受け取れる設定にしてください</b>';
+    if (ct === 'Discord') return 'Discordのユーザー名';
+    return 'DiscordかXを選んだあとに、その名前を入力します';
+  }
+
+  function entryTab(ph) {
+    if (ph !== 'entry') {
+      return '<div class="card"><p>エントリーの受付は終わりました。</p><p class="note">参加したい場合は Discord で運営に連絡してください。</p></div>';
+    }
+    var html = '';
+    var mine = load('dc_entered');
+    if (S.justEntered) {
+      html += '<div class="card ok"><h2>✓ エントリーしました</h2><p><b>' + h(S.justEntered) + '</b> さん、受付完了です。</p>' +
+        '<p class="note">賞品などのDMは、入力した連絡先に送ります。大会の前日までに、このページや Discord で案内します。</p></div>';
+    } else if (mine) {
+      html += '<div class="card"><p class="note" style="margin:0">この端末では <b>' + h(mine) + '</b> さんでエントリー済みです。</p></div>';
+    }
+    html += '<div class="card"><h2>エントリー</h2><form data-form="entry">' +
+      '<label>ゲーム内のユーザーネーム</label>' + inp('e_name', { max: 30, ph: 'マベスナの名前' }) +
+      '<label>連絡先(賞品のDMを送ります)</label>' +
+      sel('e_ctype', [['', '選んでください'], ['Discord', 'Discord'], ['X', 'X(旧Twitter)']], '') +
+      '<div style="margin-top:8px">' + inp('e_contact', { max: 40, ph: dv('e_ctype') === 'X' ? '例: doom_cup' : (dv('e_ctype') === 'Discord' ? '例: doomfan' : '先に上で選んでください') }) + '</div>' +
+      '<p class="note" style="margin-top:4px">' + contactHint() + '</p>' +
+      '<label>シーズンパスの抽選に参加しますか?</label>' +
+      sel('e_pass', [['', '選んでください'], ['yes', 'はい(参加する)'], ['no', 'いいえ(参加しない)']], '') +
+      '<p class="note" style="margin-top:4px">「いいえ」でも、ムビチケやクレジットの抽選には参加できます。</p>' +
+      '<p class="note">連絡先は、賞品やギフトのDMを送るためだけに使います。送り終わったら削除します。</p>' +
+      '<div style="margin-top:14px"><button class="btn big block" type="submit"' + dis() + '>エントリーする</button></div></form></div>';
+    html += '<div class="card"><h2>キャンセルする</h2><p class="note">' + mdw(S.pub.times.entryClose - 60000) + ' ' + hm(S.pub.times.entryClose - 60000) + ' までキャンセルできます。エントリーしたときの<b>ユーザーネーム</b>と<b>連絡先の名前</b>を入力してください。</p>' +
+      '<form data-form="cancel">' +
+      '<label>ゲーム内のユーザーネーム</label>' + inp('c_name', { max: 30 }) +
+      '<label>連絡先の名前</label>' + inp('c_contact', { max: 40 }) +
+      '<div style="margin-top:12px"><button class="btn ghost block" type="submit"' + dis() + '>エントリーをキャンセル</button></div></form></div>';
+    return html;
+  }
+
+  // ============================================================
+  // 数字の表示
+  // ============================================================
+  function sgn(n) { n = Number(n) || 0; return n > 0 ? '+' + n : (n < 0 ? '−' + Math.abs(n) : '±0'); }
+  function sgnCls(n) { n = Number(n) || 0; return n > 0 ? 'pos' : (n < 0 ? 'neg' : ''); }
+  function cubeOptions() {
+    var o = [['', '選ぶ']];
+    for (var i = 0; i <= 10; i++) o.push([String(i), String(i)]);
+    return o;
+  }
+  function isResolvedState(st) { return st === 'confirmed' || st === 'forfeit' || st === 'void'; }
+
+  // ============================================================
+  // ログイン(チェックインが始まってから)
+  // ============================================================
+  function namesHtml() {
+    var entrants = (S.pub && S.pub.entrants) || [];
+    var f = String(dv('l_filter', '')).trim().toLowerCase();
+    var list = entrants.filter(function (e) { return !f || e.name.toLowerCase().indexOf(f) >= 0; });
+    var picked = S.draft.l_pick || '';
+    if (!list.length) return '<p class="muted">該当する名前がありません</p>';
+    return list.map(function (e) {
+      var chip = e.status === 'checkedin' ? '<span class="chip g">チェックイン済</span>' : (e.status === 'withdrawn' ? '<span class="chip r">離脱</span>' : '');
+      return '<button class="name' + (picked === e.id ? ' sel' : '') + '" data-act="pick" data-id="' + h(e.id) + '"><span>' + h(e.name) + '</span>' + chip + '</button>';
+    }).join('');
+  }
+
+  function loginTab(ph) {
+    var t = S.pub.times;
+    if (ph === 'entry' || ph === 'entry_closed') {
+      return '<div class="card center"><p>ログインは <b>' + hm(t.checkinOpen) + '</b> から使えます。</p><p class="note">あと ' + cdSpan(t.checkinOpen) + '</p></div>';
+    }
+    var picked = S.draft.l_pick || '';
+    return '<div class="card"><h2>ログイン</h2><p class="note">エントリーしたときの名前を選んでください。(パスワードはありません)</p>' +
+      inp('l_filter', { ph: '名前で絞り込み' }) + '<div class="names" id="names">' + namesHtml() + '</div>' +
+      '<button class="btn big block" data-act="login"' + (picked ? '' : ' disabled') + dis() + '>この名前でログイン</button></div>';
+  }
+
+  // ============================================================
+  // 参加者の画面(ログイン後)
+  // ============================================================
+  function previewFor(mineV, theirsV) {
+    if (mineV === '' || theirsV === '' || mineV === undefined || theirsV === undefined) return '';
+    var a = Number(mineV), b = Number(theirsV);
+    if (a > b) return '<span class="pos">あなたの勝ち(' + sgn(a - b) + ')</span>';
+    if (b > a) return '<span class="neg">あなたの負け(' + sgn(a - b) + ')</span>';
+    return '<span class="muted">同数です。この場合は運営が勝敗を決めます</span>';
+  }
+  function updatePreviewLine() {
+    var el = document.getElementById('prevline');
+    if (el) el.innerHTML = previewFor(dv('r_mine'), dv('r_theirs'));
+  }
+
+  function resultForm(label) {
+    return '<form data-form="report"><div class="cubes"><div><label>自分の残りキューブ</label>' + sel('r_mine', cubeOptions(), '') + '</div>' +
+      '<div><label>相手の残りキューブ</label>' + sel('r_theirs', cubeOptions(), '') + '</div></div>' +
+      '<div class="preview" id="prevline">' + previewFor(dv('r_mine'), dv('r_theirs')) + '</div>' +
+      '<button class="btn big block" type="submit"' + dis() + '>' + h(label || '結果を送信') + '</button>' +
+      '<p class="note" style="margin-top:8px">例:自分が2つ残して勝った → 自分 2 / 相手 0</p></form>';
+  }
+
+  function subChoiceBlock(v) {
+    var margin = v.subFixedMargin;
+    return '<div class="sect"><h3>相手は「代打」です</h3>' +
+      '<p>本来の対戦相手が来られなくなったため、運営の代打が入っています。次のどちらかを選んでください。</p>' +
+      '<button class="btn big block" data-act="subfixed"' + dis() + '>固定で勝つ(' + sgn(margin) + ')</button>' +
+      '<p class="note" style="margin:6px 0 12px">対戦はしません。すぐに ' + margin + '-0 の勝ちが確定します。</p>' +
+      '<button class="btn ghost block" data-act="subreal"' + dis() + '>実際に対戦する</button>' +
+      '<p class="note" style="margin-top:6px">代打と本当に対戦します。結果は運営が確認して確定します。<b>選んだあとは変えられません。</b></p></div>';
+  }
+
+  function codeBlock(mt) {
+    var resolved = isResolvedState(mt.state);
+    var role = mt.codeRole;
+    var html = '<div class="sect"><h3>マッチコード</h3>';
+    if (mt.code) {
+      html += '<div class="code">' + h(mt.code) + '</div>' +
+        '<div class="note center">' + (role === 'coder' ? 'あなたが入力' : h(mt.coderName) + ' さんが入力') + ' · ' + hm(mt.codeAt) + '</div>' +
+        '<div class="row" style="margin-top:8px"><button class="btn ghost" data-act="copy" data-text="' + h(mt.code) + '">コードをコピー</button>' +
+        '<button class="btn ghost" data-act="refresh"' + dis() + '>今すぐ更新</button></div>';
+      if (role !== 'coder' && !resolved) html += '<p class="note" style="margin-top:8px">ゲームでこのコードを入力して対戦してください。</p>';
+    } else if (!resolved) {
+      if (role === 'coder') {
+        html += '<p>ゲームで対戦を作って、<b>マッチコードをここに入力</b>してください。相手の画面に自動で出ます。</p>';
+      } else if (role === 'canTakeover') {
+        html += '<p class="muted">' + h(mt.coderName) + ' さんがまだコードを入力していません。待てないときは、あなたが入力できます。</p>' +
+          '<button class="btn block" data-act="takeover"' + dis() + '>自分が入力する</button>';
+      } else {
+        html += '<p class="muted">' + h(mt.coderName) + ' さんがコードを入力するのを待っています(約8秒ごとに自動で更新)。' +
+          (mt.takeoverAt > nowS() ? '<br><span class="note">あと ' + cdSpan(mt.takeoverAt) + ' たっても入らなければ、あなたが入力できます。</span>' : '') + '</p>' +
+          '<button class="btn ghost sm" data-act="refresh"' + dis() + '>今すぐ更新</button>';
+      }
+    }
+    if (!resolved && role === 'coder') {
+      html += '<form data-form="code" style="margin-top:10px"><label>' + (mt.code ? 'コードを入れ直す(対戦を作り直したとき)' : 'マッチコードを入力') + '</label><div class="row">' +
+        inp('code', { max: 24, ph: 'マッチコード', mode: 'numeric' }) + '<button class="btn" type="submit"' + dis() + '>送信</button></div></form>';
+      if (!mt.code && !mt.opponent.isSub) {
+        html += '<div style="margin-top:10px"><button class="btn ghost block" data-act="handover"' + dis() + '>コードの入力を相手にお願いする</button></div>';
+      }
+    }
+    return html + '</div>';
+  }
+
+  function afterResultNote(v, mt) {
+    if (!v.round) return '';
+    var t;
+    if (mt.isDecider) t = v.finished ? '' : '運営の案内をお待ちください。';
+    else if (!v.round.allDone) t = '他の試合が終わるのを待っています(' + v.round.doneCount + '/' + v.round.count + ')';
+    else if (!v.regularDone) t = '次の回戦の発表をお待ちください。';
+    else t = v.finished ? '全試合が終わりました。' : '';
+    return t ? '<p class="note center" style="margin-top:8px">' + t + '</p>' : '';
+  }
+
+  function resultBlock(mt, v) {
+    var html = '<div class="sect"><h3>結果</h3>';
+    var st = mt.state, showForm = !!S.draft.showform, isSub = mt.opponent.isSub;
+    if (st === 'confirmed' || st === 'forfeit') {
+      var r = mt.result, d = mt.diff;
+      var title, detail;
+      if (st === 'forfeit') {
+        title = mt.won ? '不戦勝' : '不戦敗';
+        detail = (mt.won ? '相手が来なかったため、あなたの勝ちです。' : '来なかったため、不戦敗になりました。') + ' キューブ差 <b class="' + sgnCls(d) + '">' + sgn(d) + '</b>';
+      } else {
+        title = (isSub && mt.subChoice === 'fixed') ? '固定で勝ち' : (mt.won === true ? '勝ち' : (mt.won === false ? '負け' : '引き分け'));
+        detail = '残りキューブ ' + r.mine + ' - ' + r.theirs + ' <b class="' + sgnCls(d) + '">(' + sgn(d) + ')</b>';
+      }
+      html += '<div class="card ' + (mt.won ? 'ok' : '') + '" style="margin:0"><div class="center"><div style="font-size:26px;font-weight:800">' + title + '</div><div>' + detail + '</div></div></div>';
+      html += afterResultNote(v, mt);
+    } else if (st === 'void') {
+      html += '<p class="muted">この試合は無効になりました(得点なし)。運営の案内をお待ちください。</p>';
+    } else if (st === 'tie') {
+      html += '<div class="card warn" style="margin:0"><p>2人とも残りキューブ「' + mt.myReport.mine + ' - ' + mt.myReport.theirs + '」(同数)と入力しました。</p><p class="note">運営が勝敗を決めます。少し待ってください。</p></div>';
+    } else if (st === 'disputed') {
+      html += '<div class="card bad" style="margin:0"><p>入力が食い違っています。</p>' +
+        '<p>あなた:自分 ' + mt.myReport.mine + ' / 相手 ' + mt.myReport.theirs + '<br>相手:自分 ' + mt.oppReport.mine + ' / 相手 ' + mt.oppReport.theirs + '(相手の入力を、あなたから見た数字に直したもの)</p>' +
+        '<p class="note">話し合って、どちらかが入力し直してください。決まらなければ運営が決めます。</p></div>' + resultForm('入力し直す');
+    } else if (st === 'awaiting') {
+      if (mt.myReport && !mt.oppReport) {
+        html += '<div class="card warn" style="margin:0"><p>送信しました:自分 <b>' + mt.myReport.mine + '</b> / 相手 <b>' + mt.myReport.theirs + '</b></p>' +
+          '<p class="note">' + (isSub ? '運営が確認して確定します。少し待ってください。' : '相手の承認を待っています。相手に「結果を承認して」と伝えてください。') + '</p></div>' +
+          (showForm ? resultForm('入力し直して送信') : '<button class="btn ghost sm" data-act="showform" style="margin-top:8px">入力を間違えた</button>');
+      } else {
+        html += '<div class="card hl" style="margin:0"><p><b>' + h(mt.opponent.name) + '</b> さんが結果を入力しました。</p>' +
+          '<div class="center" style="font-size:20px;font-weight:800;margin:8px 0">自分 ' + mt.oppReport.mine + ' / 相手 ' + mt.oppReport.theirs + ' ' + previewFor(String(mt.oppReport.mine), String(mt.oppReport.theirs)) + '</div>' +
+          '<button class="btn big block" data-act="approve"' + dis() + '>これで合っている(承認)</button>' +
+          (showForm ? '' : '<button class="btn ghost block" data-act="showform" style="margin-top:8px">違う(自分で入力する)</button>') + '</div>' +
+          (showForm ? resultForm('この数字で送信') : '');
+      }
+    } else {
+      html += '<p class="muted">対戦が終わったら、どちらか1人が結果を入力してください。もう1人が承認すれば確定します。</p>' + resultForm('結果を送信');
+    }
+    return html + '</div>';
+  }
+
+  // 決定戦の案内 / 全試合終了・優勝発表
+  function podiumBlock(v) {
+    var pd = v.podium, me = v.me;
+    if (!pd || pd.stage === 'regular') return '';
+    var html = '';
+    if (pd.stage === 'decider') {
+      // 決定戦に出ている本人には、試合のカードがあるので、ここでは案内しない
+      if (v.match && v.match.isDecider && !isResolvedState(v.match.state)) return '';
+      html += '<div class="card warn"><h2>決定戦</h2>';
+      pd.pending.forEach(function (p) { html += '<p><b>' + h(p.label) + '</b>:' + h(p.p1) + ' vs ' + h(p.p2) + ' の試合が行われています。</p>'; });
+      pd.waiting.forEach(function (w) { html += '<p><b>' + h(w.label) + '</b>が必要です。同率の ' + w.names.map(function (n) { return h(n); }).join('、') + ' で行います。運営からの案内をお待ちください。</p>'; });
+      return html + '<p class="note">結果が出ると、優勝・準優勝が発表されます。</p></div>';
+    }
+    var m = v.standings.me;
+    var title = me.place === 'champion' ? '優勝おめでとうございます!' : (me.place === 'runnerUp' ? '準優勝おめでとうございます!' : '全試合終了!');
+    html += '<div class="card ok center"><h2>' + title + '</h2>';
+    if (m) html += '<p style="font-size:20px"><b>' + m.rank + '位</b> ' + m.wins + '勝' + m.losses + '敗 / キューブ差 ' + sgn(m.score) + '</p>';
+    html += '<p class="muted small">優勝 <b>' + h(pd.champion) + '</b>' + (pd.runnerUp ? ' / 準優勝 <b>' + h(pd.runnerUp) + '</b>' : '') + '</p>';
+    if (v.prize) html += '<p>賞品:<b>' + h(v.prize) + '</b><br><span class="note">運営から DM で連絡します。</span></p>';
+    html += '<p class="note">このあと運営から案内があります。Discord を見ていてください。</p></div>';
+    return html;
+  }
+
+  // 入賞者のデッキコード提出
+  function deckBlock(v) {
+    var d = v.deck;
+    if (!d) return '';
+    if (d.wait) return '<div class="card"><h2>デッキコードの提出</h2><p>上位' + d.topN + '位までの方に、デッキコードの提出をお願いしています。決定戦の結果が出たら、ここに提出欄が出ます。</p></div>';
+    var html = '<div class="card ' + (d.submitted ? 'ok' : 'hl') + '"><h2>デッキコードの提出' + (d.submitted ? ' ✓' : '') + '</h2>';
+    if (d.submitted) {
+      html += '<p>' + hm(d.at) + ' に提出されました。</p><div class="note" style="word-break:break-all">' + h(d.code.length > 36 ? d.code.slice(0, 18) + '…' + d.code.slice(-8) : d.code) + '</div>';
+      if (!S.draft.deckedit) return html + '<button class="btn ghost sm" style="margin-top:10px" data-act="deckedit">出し直す</button></div>';
+      html += '<p class="note" style="margin-top:10px">出し直すと、新しいコードに置き換わります。</p>';
+    } else {
+      html += '<p>上位' + d.topN + '位(' + d.rank + '位)に入りました。<b>大会当日中に</b>、使ったデッキのデッキコードを貼り付けて提出してください。</p>';
+    }
+    html += '<form data-form="deck"><label>デッキコード</label>' + ta('deck_code', { cls: 'code-in', rows: 3, ph: 'ゲームでコピーしたデッキコードを貼り付け' }) +
+      '<div style="margin-top:10px"><button class="btn big block" type="submit"' + dis() + '>' + (d.submitted ? '出し直して送信' : '提出する') + '</button></div></form>';
+    return html + '</div>';
+  }
+
+
+  // 参加賞の抽選結果(名前と賞品だけ)
+  function lotteryBlock(v) {
+    var l = v.lottery;
+    if (!l || !l.ready || !l.total) return '';
+    var mine = l.winners.filter(function (w) { return w.isMe; });
+    var html = '';
+    if (mine.length) {
+      html += '<div class="card ok center"><h2>参加賞に当選しました!</h2>' +
+        mine.map(function (w) { return '<p style="font-size:19px"><b>' + h(w.prize) + '</b></p>'; }).join('') +
+        '<p class="note">エントリーのときの連絡先(Discord / X)に、運営から DM で連絡します。</p></div>';
+    }
+    html += '<div class="card"><h2>参加賞の抽選</h2>';
+    if (!l.winners.length) {
+      html += '<p class="muted">このあと運営が抽選します。当選者は、ここに順に出ます。</p>';
+    } else {
+      html += '<div style="overflow-x:auto"><table><tr><th>賞品</th><th>当選者</th></tr>';
+      l.winners.forEach(function (w) { html += '<tr class="' + (w.isMe ? 'me' : '') + '"><td>' + h(w.prize) + '</td><td>' + h(w.name) + (w.isMe ? '(あなた)' : '') + '</td></tr>'; });
+      html += '</table></div>';
+    }
+    if (l.done < l.total) html += '<p class="note" style="margin-top:8px">抽選中です(' + l.done + ' / ' + l.total + ')。</p>';
+    return html + '</div>';
+  }
+
+  var SAT_LABEL = ['不満', 'やや不満', 'ふつう', '満足', '大満足'];
+  var NEXT_CHOICES = ['はい', 'たぶん', 'いいえ'];
+  function segHtml(key, options, cur) {
+    return '<div class="seg">' + options.map(function (o) {
+      return '<button type="button" class="' + (String(cur) === String(o[0]) ? 'on' : '') + '" data-act="svpick" data-k="' + key + '" data-v="' + h(o[0]) + '">' + o[1] + '</button>';
+    }).join('') + '</div>';
+  }
+
+  // 大会後アンケート(答えた人全員にサプライズのギフト。金額は出さない)
+  function surveyBlock(v) {
+    var sv = v.survey;
+    if (!sv) return '';
+    var editing = sv.open && !!S.draft.svedit;
+    if (sv.answered && !editing) {
+      var a = sv.answer || {};
+      var html = '<div class="card ok"><h2>アンケートありがとうございました ✓</h2><p>' + h(sv.thanks) + '</p>' +
+        '<p class="note">満足度 ' + a.sat + ' / 5' + (a.next ? ' · 次回参加 ' + h(a.next) : '') + (a.pref ? ' · 希望の開始時間 ' + h(a.pref) : '') + '</p>';
+      if (sv.open) html += '<button class="btn ghost sm" data-act="svedit"' + dis() + '>回答を直す</button>';
+      return html + '</div>';
+    }
+    var sat = dv('sv_sat', '');
+    var html2 = '<div class="card hl"><h2>アンケートにご協力ください</h2><p><b>' + h(sv.notice) + '</b></p><form data-form="survey">' +
+      '<label>今日の大会の満足度(必須)</label>' + segHtml('sv_sat', [1, 2, 3, 4, 5].map(function (n) { return [n, '<span style="font-size:20px">' + n + '</span><small>' + SAT_LABEL[n - 1] + '</small>']; }), sat) +
+      '<label>感想・ひとこと(任意)</label>' + ta('sv_comment', { rows: 4, ph: 'よかったところ、改善してほしいところなど' }) +
+      '<label>次回も参加したいですか?(任意)</label>' + segHtml('sv_next', NEXT_CHOICES.map(function (x) { return [x, x]; }), dv('sv_next', '')) +
+      '<label>参加しやすい開始時間(任意。いちばん出やすい時間を1つ)</label>' + segHtml('sv_pref', sv.prefs.map(function (x) { return [x, x]; }), dv('sv_pref', '')) +
+      '<div style="margin-top:14px"><button class="btn big block" type="submit"' + dis() + '>' + (sv.answered ? '回答を更新する' : '回答を送る') + '</button></div></form></div>';
+    return html2;
+  }
+
+  function standingsBlock(v) {
+    var s = v.standings;
+    var html = '<div class="card"><h2>' + (v.finished ? '最終順位' : '順位表') + '(上位10)</h2>';
+    var played = s.top.some(function (r) { return r.wins || r.losses || r.score; }) || (s.me && (s.me.wins || s.me.losses || s.me.score));
+    if (!s.top.length || !played) return html + '<p class="muted">まだ結果がありません。1回戦の結果が出ると、ここに順位が出ます。</p></div>';
+    html += '<div style="overflow-x:auto"><table><tr><th>順位</th><th>名前</th><th class="n">勝-敗</th><th class="n">キューブ差</th></tr>';
+    s.top.forEach(function (r) {
+      html += '<tr class="' + (r.isMe ? 'me' : '') + '"><td>' + r.rank + '</td><td>' + h(r.name) + '</td><td class="n">' + r.wins + '-' + r.losses + '</td><td class="n ' + sgnCls(r.score) + '">' + sgn(r.score) + '</td></tr>';
+    });
+    var inTop = s.top.some(function (r) { return r.isMe; });
+    if (s.me && !inTop) {
+      html += '<tr><td colspan="4" class="muted small center">…</td></tr><tr class="me"><td>' + s.me.rank + '</td><td>あなた</td><td class="n">' + s.me.wins + '-' + s.me.losses + '</td><td class="n ' + sgnCls(s.me.score) + '">' + sgn(s.me.score) + '</td></tr>';
+    }
+    html += '</table></div><p class="note" style="margin-top:8px">順位は「勝ち数 → キューブ差の合計」の順です。</p>';
+    if (s.withdrawn) html += '<p class="note">あなたは離脱になっているため、順位表には載りません。</p>';
+    return html + '</div>';
+  }
+
+  function historyBlock(v) {
+    if (!v.history.length) return '';
+    var html = '<div class="card"><h2>これまでの試合</h2><div style="overflow-x:auto"><table class="tbl">';
+    v.history.forEach(function (x) {
+      var wl = x.status === 'void' ? '無効' : (x.won === true ? '勝ち' : (x.won === false ? '負け' : '引分'));
+      html += '<tr><td>' + (x.isDecider ? '決定戦' : x.round + '回戦') + '</td><td>' + h(x.opponent) + '</td><td>' + (x.status === 'forfeit' ? '不戦' : '') + wl + '</td>' +
+        '<td class="n">' + (x.status === 'void' || x.status === 'forfeit' ? '' : x.mine + '-' + x.theirs) + '</td><td class="n ' + sgnCls(x.diff) + '">' + sgn(x.diff) + '</td></tr>';
+    });
+    return html + '</table></div></div>';
+  }
+
+  function renderPlayer() {
+    var v = S.view, me = v.me, ph = phaseNow(), t = v.times;
+    var html = '<div class="hdr"><div class="eyebrow">MARVEL SNAP</div><h1>' + h(v.title) + '</h1><div class="plate"></div></div>' +
+      '<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><div class="muted small">ログイン中</div><b style="font-size:18px">' + h(me.name) + '</b></div>' +
+      '<button class="btn ghost sm" data-act="logout">ログアウト</button></div>';
+
+    if (!v.round) {
+      if (me.status === 'entered') {
+        if (v.canCheckin || ph === 'checkin') {
+          html += '<div class="card hl"><h2>チェックイン</h2><p>' + hm(t.checkinClose) + ' までに押してください。押さないと1回戦に入れません。</p>' +
+            '<button class="btn big block" data-act="checkin"' + dis() + '>チェックインする</button></div>';
+        } else if (ph === 'live') {
+          html += '<div class="card warn"><h2>チェックインできませんでした</h2><p>参加したい場合は Discord で運営に連絡してください。</p></div>';
+        }
+      } else if (me.status === 'checkedin') {
+        html += '<div class="card ok"><h2>チェックイン済み ✓</h2><p>1回戦の組み合わせが発表されるまで、このままお待ちください。</p>' +
+          (nowS() < t.start ? '<p class="note">開始まで ' + cdSpan(t.start) + '</p>' : '') + '</div>';
+      } else if (me.status === 'dropped') {
+        html += '<div class="card warn"><h2>1回戦に入っていません</h2><p>チェックインしなかったため、1回戦に入っていません。参加したい場合は Discord で運営に連絡してください。</p></div>';
+      } else if (me.status === 'withdrawn') {
+        html += '<div class="card warn"><h2>離脱になっています</h2><p>間違いなら運営に連絡してください。</p></div>';
+      }
+    } else {
+      var r = v.round, mt = v.match;
+      if (mt) {
+        var resolved = isResolvedState(mt.state);
+        var left = r.endsAt - nowS();
+        var isSub = mt.opponent.isSub;
+        html += '<div class="card hl"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">' + (mt.isDecider ? h(mt.slotLabel) : '第' + r.n + '回戦 <span class="muted small">/ 全' + v.totalRounds + '回戦</span>') + '</h2>' +
+          (resolved || left <= 0 ? '' : cdSpan(r.endsAt, 'round', 'chip g')) + '</div>' +
+          '<div class="opp"><div class="vs">VS</div><div class="nm">' + h(mt.opponent.name) + '</div>' + (isSub && mt.opponent.name !== '代打' ? '<span class="chip m">代打</span>' : '') + '</div>';
+        if (!isSub) {
+          html += '<p class="note center">' + hm(r.startedAt) + ' 開始 · 相手が ' + hm(r.forfeitAt) + ' までに来ない場合は、運営が不戦勝にします</p>';
+        }
+        if (isSub && !mt.subChoice && !resolved) {
+          html += subChoiceBlock(v);
+        } else {
+          if (!(isSub && mt.subChoice === 'fixed')) html += codeBlock(mt);
+          html += resultBlock(mt, v);
+        }
+        html += '</div>';
+      } else if (me.status === 'checkedin') {
+        html += '<div class="card"><h2>第' + r.n + '回戦</h2><p class="muted">今回の組み合わせに入っていません。運営に確認してください。</p></div>';
+      } else if (me.status === 'dropped') {
+        html += '<div class="card warn"><h2>1回戦に入っていません</h2><p>チェックインしなかったため、組み合わせに入っていません。参加したい場合は Discord で運営に連絡してください。</p></div>';
+      } else if (me.status === 'withdrawn') {
+        html += '<div class="card warn"><h2>離脱になっています</h2><p>間違いなら運営に連絡してください。</p></div>';
+      }
+      html += podiumBlock(v);
+    }
+    html += deckBlock(v) + lotteryBlock(v) + surveyBlock(v) + standingsBlock(v) + historyBlock(v);
+    if (v.discordUrl) html += '<a class="btn ghost block" href="' + h(v.discordUrl) + '" rel="noopener" style="margin-bottom:14px">Discord のフリーチャットを開く</a>';
+    html += '<div class="center"><button class="btn ghost sm" data-act="refresh"' + dis() + '>画面を更新</button></div>';
+    return html;
+  }
+
+  // ============================================================
+  // GM画面
+  // ============================================================
+  function renderGmLogin() {
+    return '<div class="hdr"><div class="eyebrow">GAME MASTER</div><h1>GM画面</h1></div><div class="card"><form data-form="gmlogin">' +
+      '<label>合言葉</label>' + inp('g_pass', { type: 'password', max: 40 }) +
+      '<div style="margin-top:14px"><button class="btn big block" type="submit"' + dis() + '>入る</button></div></form>' +
+      '<p class="note" style="margin-top:10px">合言葉は、スプレッドシートの「設定」シートの gmPass に自分で入力したものです。</p></div>';
+  }
+
+  var PSTATUS = { entered: '✓ エントリー済み', checkedin: '✓ チェックイン済み', cancelled: '× キャンセル', dropped: '1回戦に不在', withdrawn: '離脱(棄権)' };
+
+  function gmPlayersTab(g) {
+    var b = g.bonus;
+    var t = g.times;
+    var html = '<div class="stats">' +
+      '<div class="stat"><b>' + g.entryCount + '</b><span>エントリー(キャンセル除く)</span></div>' +
+      '<div class="stat"><b>' + g.passYesCount + '</b><span>パス抽選「はい」</span></div>' +
+      '<div class="stat"><b>' + (b.reached ? '✓ ' : '') + b.count + ' / ' + b.threshold + '</b><span>ボーナス' + (b.reached ? '達成' : '(あと ' + b.remaining + ' 人)') + '</span></div>' +
+      '<div class="stat"><b>' + (g.phase === 'entry' ? cdSpan(t.entryClose) : '締切済み') + '</b><span>エントリー締切 ' + mdhm(t.entryClose - 60000) + ' まで</span></div></div>';
+    html += '<div class="card"><h2>参加者を追加(Discordで受けた人など)</h2><form data-form="gmadd"><div class="grid2">' +
+      '<div><label>ユーザーネーム</label>' + inp('a_name', { max: 30 }) + '</div>' +
+      '<div><label>連絡先の種類</label>' + sel('a_ctype', [['', '選んでください'], ['Discord', 'Discord'], ['X', 'X']], '') + '</div>' +
+      '<div><label>連絡先の名前</label>' + inp('a_contact', { max: 40 }) + '</div>' +
+      '<div><label>パス抽選</label>' + sel('a_pass', [['', '選んでください'], ['yes', 'はい'], ['no', 'いいえ']], '') + '</div></div>' +
+      '<div class="row" style="margin-top:12px"><button class="btn" type="submit"' + dis() + '>追加</button></div></form></div>';
+    html += '<div class="card"><h2>エントリー一覧(' + g.players.length + ')</h2>' +
+      '<div style="overflow-x:auto"><table class="tbl"><tr><th class="n">#</th><th>ユーザーネーム</th><th>連絡先</th><th>パス</th><th>状態</th><th class="n">成績</th><th>エントリー</th><th></th></tr>';
+    g.players.slice().sort(function (a, c) { return (a.enteredAt - c.enteredAt) || (a.id < c.id ? -1 : 1); }).forEach(function (p, i) {
+      html += '<tr class="' + (p.status === 'cancelled' ? 'off' : '') + '"><td class="n">' + (i + 1) + '</td><td>' + h(p.name) + (p.isSub ? ' <span class="chip m">代打</span>' : '') +
+        (p.note === 'dummy' ? ' <span class="chip y">ダミー</span>' : '') + '</td>' +
+        '<td>' + h(p.contactType) + ': ' + h(p.contact) + '</td><td>' + h(p.pass) + '</td><td>' +
+        '<select data-change="gmstatus" data-id="' + h(p.id) + '" style="padding:5px 6px;font-size:13px;width:auto">' +
+        Object.keys(PSTATUS).map(function (k) { return '<option value="' + k + '"' + (p.status === k ? ' selected' : '') + '>' + PSTATUS[k] + '</option>'; }).join('') + '</select></td>' +
+        '<td class="n">' + (p.played ? p.wins + '-' + p.losses + ' ' + sgn(p.score) : '') + '</td>' +
+        '<td>' + (p.enteredAt ? mdhm(p.enteredAt) : '') + '</td>' +
+        '<td style="white-space:nowrap"><button class="btn ghost sm" data-act="gmplayeredit" data-id="' + h(p.id) + '">編集</button> <button class="btn ghost sm" data-act="gmplayerdel" data-id="' + h(p.id) + '">削除</button></td></tr>';
+    });
+    if (!g.players.length) html += '<tr><td colspan="8" class="muted">まだ誰もエントリーしていません</td></tr>';
+    return html + '</table></div></div>';
+  }
+
+  // ============================================================
+  // GM画面「進行」
+  // ============================================================
+  var STATE_LABEL = { open: '未入力', awaiting: '承認待ち', disputed: '食い違い', tie: '同数', confirmed: '確定', forfeit: '不戦勝', void: '無効' };
+  var STATE_CHIP = { open: '', awaiting: 'y', disputed: 'r', tie: 'r', confirmed: 'g', forfeit: 'm', void: '' };
+  var PHASE_NAME = { entry: 'エントリー受付中', entry_closed: '受付終了(チェックイン待ち)', checkin: 'チェックイン受付中', live: '大会中', closed: '終了' };
+  var SUBCHOICE_LABEL = { '': '未選択', fixed: '固定', real: '実戦' };
+  var DECIDER_LABEL = { champion: '優勝決定戦', runnerup: '準優勝決定戦' };
+  var HOW_LABEL = { single: '単独', decider: '決定戦で決定', manual: '手で指定' };
+
+  function gmFind(id) {
+    var ms = (S.gm && S.gm.matches) || [];
+    for (var i = 0; i < ms.length; i++) if (ms[i].id === id) return ms[i];
+    return null;
+  }
+  function gmContactOf(g, id) {
+    for (var i = 0; i < g.players.length; i++) {
+      if (g.players[i].id === id) return g.players[i].isSub ? '' : (g.players[i].contactType + ': ' + g.players[i].contact);
+    }
+    return '';
+  }
+  function nameChip(name, isSub) { return h(name) + (isSub ? ' <span class="chip m">代打</span>' : ''); }
+
+  function gmMatchCard(m, g) {
+    var resolved = isResolvedState(m.state);
+    var html = '<div class="mcard' + (resolved ? (m.state === 'void' ? ' done void' : ' done') : '') + '"><div class="muted small">' + (m.isDecider ? h(DECIDER_LABEL[m.slot] || '決定戦') + ' · ' : m.round + '回戦 · ' + m.table + '卓 · ') + '<span class="chip ' + (STATE_CHIP[m.state] || '') + '">' + STATE_LABEL[m.state] + '</span>' +
+      (m.isSubMatch ? ' <span class="chip m">代打戦: ' + SUBCHOICE_LABEL[m.subChoice || ''] + '</span>' : '') + '</div>' +
+      '<div class="vsl" style="margin-top:6px"><span>' + nameChip(m.p1Name, m.p1Sub) + '</span><span class="muted small">vs</span><span style="text-align:right">' + nameChip(m.p2Name, m.p2Sub) + '</span></div>' +
+      '<div class="muted small" style="display:flex;justify-content:space-between;gap:8px"><span>' + h(gmContactOf(g, m.p1)) + '</span><span style="text-align:right">' + h(gmContactOf(g, m.p2)) + '</span></div>';
+    if (resolved && m.state !== 'void') {
+      html += '<div class="center" style="margin-top:8px;font-size:18px;font-weight:800">' + (m.state === 'forfeit' ? '不戦勝' : m.c1 + ' - ' + m.c2) + '</div>' +
+        '<div class="center" style="font-weight:800"><span class="' + sgnCls(m.pt1) + '">' + h(m.p1Name) + ' ' + sgn(m.pt1) + '</span> / <span class="' + sgnCls(m.pt2) + '">' + h(m.p2Name) + ' ' + sgn(m.pt2) + '</span></div>' +
+        '<div class="muted small center">勝者: ' + (m.winner === 'p1' ? h(m.p1Name) : (m.winner === 'p2' ? h(m.p2Name) : '-')) + (m.note ? ' · ' + h(m.note) : '') + '</div>';
+    }
+    if (m.code) html += '<div class="note" style="margin-top:6px">コード: <b style="color:var(--accent2)">' + h(m.code) + '</b>(' + h(m.coderName) + ')</div>';
+    else if (!resolved) html += '<div class="note" style="margin-top:6px">コード: 未入力(担当 ' + h(m.coderName) + ')</div>';
+    if (m.rep1 || m.rep2) {
+      html += '<div class="note">入力: ' + (m.rep1 ? h(m.p1Name) + ' ' + m.rep1.c1 + '-' + m.rep1.c2 : '') + (m.rep1 && m.rep2 ? ' / ' : '') + (m.rep2 ? h(m.p2Name) + ' ' + m.rep2.c1 + '-' + m.rep2.c2 : '') + '</div>';
+    }
+    if (!resolved && m.startedAt) html += '<div class="note">開始から ' + m.age + '分</div>';
+
+    if (S.edit === m.id) {
+      html += '<form data-form="gmresult" style="margin-top:8px"><div class="cubes"><div><label>' + h(m.p1Name) + ' の残り</label>' + sel('g_c1', cubeOptions(), '') + '</div>' +
+        '<div><label>' + h(m.p2Name) + ' の残り</label>' + sel('g_c2', cubeOptions(), '') + '</div></div>' +
+        '<label>同数のときの勝者</label>' + sel('g_w', [['', '(同数でなければ不要)'], ['p1', m.p1Name], ['p2', m.p2Name]], '') +
+        '<div class="btns"><button class="btn sm" type="submit"' + dis() + '>この結果で確定</button><button class="btn ghost sm" type="button" data-act="gmeditclose">閉じる</button></div></form>';
+    } else if (S.codeEdit === m.id) {
+      html += '<form data-form="gmcode" style="margin-top:8px"><label>マッチコード(空にすると消えます)</label>' + inp('g_code', { max: 24, def: m.code }) +
+        '<div class="btns"><button class="btn sm" type="submit"' + dis() + '>保存</button><button class="btn ghost sm" type="button" data-act="gmcodeclose">閉じる</button></div></form>';
+    } else {
+      html += '<div class="btns">';
+      if (!resolved) {
+        html += '<button class="btn sm" data-act="gmedit" data-id="' + h(m.id) + '">結果を入力</button>';
+        if (m.isSubMatch) {
+          if (!m.subChoice) html += '<button class="btn ghost sm" data-act="gmsubfix" data-id="' + h(m.id) + '">固定にする</button>';
+          html += '<button class="btn ghost sm" data-act="gmvoid" data-id="' + h(m.id) + '">無効にする</button>';
+        } else {
+          html += '<button class="btn ghost sm" data-act="gmforfeit" data-id="' + h(m.id) + '" data-w="p1">' + h(m.p1Name) + ' が不在</button>' +
+            '<button class="btn ghost sm" data-act="gmforfeit" data-id="' + h(m.id) + '" data-w="p2">' + h(m.p2Name) + ' が不在</button>' +
+            '<button class="btn ghost sm" data-act="gmvoid" data-id="' + h(m.id) + '">無効にする</button>';
+        }
+        html += '<button class="btn ghost sm" data-act="gmcodeedit" data-id="' + h(m.id) + '">コードを直す</button>';
+      } else {
+        html += '<button class="btn ghost sm" data-act="gmreopen" data-id="' + h(m.id) + '">やり直し(結果を消す)</button>';
+      }
+      html += '</div>';
+    }
+    return html + '</div>';
+  }
+
+  function pairNameCell(x) {
+    return nameChip(x.name, x.isSub) + '<div class="note">' + x.wins + '勝 ' + sgn(x.score) + '</div>';
+  }
+
+  function previewCard(g) {
+    var pv = S.preview;
+    var html = '<div class="card hl"><h2>' + pv.round + '回戦の組み合わせ案</h2>';
+    if (pv.subNeeded) html += '<div class="alert orange">人数が奇数なので「' + h(pv.subSeatName || '代打') + '」の代打が1人入ります。</div>';
+    if (pv.willDrop && pv.willDrop.length) html += '<div class="alert orange">チェックインしていないので、1回戦に入らない人: ' + h(pv.willDrop.join('、')) + '</div>';
+    (pv.warnings || []).forEach(function (w) { html += '<div class="alert red">' + h(w) + '</div>'; });
+    if (pv.round === 1 && g.historyInfo) {
+      var hi = g.historyInfo;
+      if (!hi.pairs) html += '<div class="alert info">過去対戦のデータが入っていません。「設定」タブの「過去の大会の対戦を取り込む」で入れると、前回当たった人を避けられます。</div>';
+      else {
+        var un = hi.unmatchedNames.slice(0, 12).map(function (n) { return h(n); }).join('、') + (hi.unmatched > 12 ? ' ほか' : '');
+        html += '<div class="alert info">過去対戦(' + hi.pairs + '組)との照合: 名前が一致した人 <b>' + hi.matched + '</b> 人 / 一致しなかった人 <b>' + hi.unmatched + '</b> 人' +
+          (hi.unmatched ? '(初参加、または名前を変えた人かもしれません: ' + un + ')' : '') + '</div>';
+      }
+    }
+    html += '<div style="overflow-x:auto"><table class="tbl"><tr><th class="n">卓</th><th>P1</th><th>P2</th><th></th></tr>';
+    pv.pairs.forEach(function (p) {
+      var flags = '';
+      if (p.rematch) flags += '<span class="chip r">再戦</span> ';
+      if (p.avoid) flags += '<span class="chip r">避けたい組</span> ';
+      if (p.past) flags += '<span class="chip y">過去に対戦</span> ';
+      if (p.subAgain) flags += '<span class="chip y">代打2回目</span> ';
+      html += '<tr class="' + (p.rematch || p.avoid ? 'bad' : '') + '"><td class="n">' + p.table + '</td><td>' + pairNameCell(p.p1) + '</td><td>' + pairNameCell(p.p2) + '</td><td>' + flags + '</td></tr>';
+    });
+    html += '</table></div>';
+    var opts = [['', '選ぶ']];
+    pv.pairs.forEach(function (p) { opts.push([p.p1.id, p.p1.name]); opts.push([p.p2.id, p.p2.name]); });
+    html += '<div class="sect"><h3>2人を入れ替える</h3><div class="row">' + sel('pv_a', opts, '') + sel('pv_b', opts, '') +
+      '<button class="btn ghost" data-act="pvswap"' + dis() + '>入れ替えて確かめる</button></div></div>';
+    html += '<div class="row" style="margin-top:14px"><button class="btn big" data-act="gmstart"' + dis() + '>この組み合わせで ' + pv.round + '回戦を始める</button>' +
+      '<button class="btn ghost" data-act="gmpreview"' + dis() + '>もう一度シャッフル</button><button class="btn ghost" data-act="pvclose">閉じる</button></div>';
+    return html + '</div>';
+  }
+
+  function slotOf(pd, name) {
+    for (var i = 0; i < pd.slots.length; i++) if (pd.slots[i].slot === name) return pd.slots[i];
+    return null;
+  }
+  function slotHow(sl) { return sl && HOW_LABEL[sl.how] ? '(' + HOW_LABEL[sl.how] + ')' : ''; }
+
+  // 優勝・準優勝・決定戦
+  function podiumCard(g) {
+    var pd = g.podium;
+    if (!pd || !pd.regularDone) return '';
+    var html = '<div class="card ' + (pd.complete ? 'ok' : 'hl') + '"><h2>最終順位・決定戦</h2>';
+    html += '<div class="stats"><div class="stat"><b style="font-size:18px">' + (pd.champion ? h(pd.champion.name) : '未定') + '</b><span>優勝' + slotHow(slotOf(pd, 'champion')) + '</span></div>' +
+      '<div class="stat"><b style="font-size:18px">' + (pd.runnerUp ? h(pd.runnerUp.name) : '未定') + '</b><span>準優勝' + slotHow(slotOf(pd, 'runnerup')) + '</span></div></div>';
+    if (pd.complete && !pd.slots.some(function (x) { return x.how === 'decider' || x.how === 'manual'; })) {
+      html += '<p class="note">同率がなかったので、決定戦はありません。</p>';
+    }
+    var nx = pd.next;
+    if (nx) {
+      html += '<div class="sect"><h3>' + h(nx.label) + 'が必要です</h3><p>勝ち数もキューブ差も同じ人がいるため、決定戦で決めます。</p><p class="note">同率: ' +
+        nx.cands.map(function (c) { return h(c.name) + '(' + c.wins + '勝 ' + sgn(c.score) + ')'; }).join('、') + '</p>';
+      if (nx.auto) {
+        html += '<button class="btn big" data-act="gmdecider" data-slot="' + nx.slot + '"' + dis() + '>' + h(nx.cands[0].name) + ' vs ' + h(nx.cands[1].name) + ' の決定戦を始める</button>';
+      } else {
+        var opts = [['', '選ぶ']];
+        nx.cands.forEach(function (c) { opts.push([c.id, c.name]); });
+        html += '<p class="note">3人以上が同率です。決定戦に出る2人を選んでください(負けた人は、残りの人と次の決定戦に回ります)。</p><div class="row">' +
+          sel('dec_a', opts, '') + sel('dec_b', opts, '') +
+          '<button class="btn" data-act="gmdecider" data-slot="' + nx.slot + '"' + dis() + '>決定戦を始める</button></div>';
+      }
+      html += '</div>';
+    }
+    pd.slots.forEach(function (sl) {
+      if (sl.how === 'pending') {
+        html += '<div class="sect"><p><b>' + h(sl.label) + '</b>の結果待ちです。下の「決定戦の試合」で結果を入れてください。</p>' +
+          '<button class="btn ghost sm" data-act="gmdecidercancel" data-id="' + h(sl.pendingId) + '"' + dis() + '>この決定戦を取り消す</button></div>';
+      }
+    });
+    var ropts = [['', '(自動)']];
+    g.ranking.forEach(function (r) { ropts.push([r.id, r.rank + '位 ' + r.name]); });
+    html += '<details style="margin:12px 0 0"' + (S.draft.pod_c !== undefined || S.draft.pod_r !== undefined ? ' open' : '') + '><summary>手で決める(決定戦をしないとき)</summary><p class="note" style="margin-top:10px">決定戦を行わず、優勝・準優勝をGMが指定します。空(自動)に戻すと、順位表と決定戦から決まります。</p>' +
+      '<label>優勝</label>' + sel('pod_c', ropts, pd.manualChampion) + '<label>準優勝</label>' + sel('pod_r', ropts, pd.manualRunnerUp) +
+      '<div class="row" style="margin-top:10px"><button class="btn" data-act="gmpodiumset"' + dis() + '>この内容で決める</button><button class="btn ghost" data-act="gmpodiumclear"' + dis() + '>指定を解除</button></div></details>';
+    return html + '</div>';
+  }
+
+  // 入賞者のデッキ
+  function decksCard(g) {
+    if (!g.decks || !g.decks.length) return '';
+    var need = g.decks.filter(function (x) { return !x.wait; });
+    var done = need.filter(function (x) { return x.submitted; }).length;
+    var html = '<div class="card"><h2>入賞者のデッキ(' + done + ' / ' + need.length + ' 提出)</h2>';
+    if (g.config.deckMakerUrl) html += '<p><a class="btn ghost sm" href="' + h(g.config.deckMakerUrl) + '" target="_blank" rel="noopener">デッキ画像メーカーを開く</a></p>';
+    html += '<div style="overflow-x:auto"><table class="tbl"><tr><th class="n">順位</th><th>名前</th><th>連絡先</th><th>状態</th><th>デッキコード</th><th></th></tr>';
+    g.decks.forEach(function (d) {
+      var st = d.wait ? '<span class="chip">決定戦待ち</span>' : (d.submitted ? '<span class="chip g">提出済み ' + hm(d.at) + '</span>' : '<span class="chip y">未提出</span>');
+      var code = d.code
+        ? '<span class="small" style="font-family:ui-monospace,Menlo,Consolas,monospace">' + h(d.code.length > 26 ? d.code.slice(0, 24) + '…' : d.code) + '</span> <button class="btn ghost sm" data-act="copy" data-text="' + h(d.code) + '">コピー</button>' +
+          (d.odd ? ' <span class="chip y">形式に注意</span>' : '') + (d.count > 1 ? ' <span class="note">(' + d.count + '回目)</span>' : '')
+        : '';
+      html += '<tr><td class="n">' + d.rank + '</td><td>' + h(d.name) + '</td><td>' + h(d.contact) + '</td><td>' + st + '</td><td>' + code + '</td>' +
+        '<td><button class="btn ghost sm" data-act="gmdeckedit" data-id="' + h(d.id) + '">代わりに入れる</button></td></tr>';
+    });
+    return html + '</table></div><p class="note" style="margin-top:8px">デッキコードをコピーして、デッキ画像メーカーに貼り付けると画像が作れます。</p></div>';
+  }
+
+  function rankingCard(g) {
+    if (!g.ranking.length) return '';
+    var tieRanks = {};
+    g.ranking.forEach(function (r) { tieRanks[r.rank] = (tieRanks[r.rank] || 0) + 1; });
+    var html = '<div class="card"><h2>' + (g.finished ? '最終順位' : 'いまの順位') + '</h2><div style="overflow-x:auto"><table class="tbl"><tr><th class="n">順位</th><th>名前</th><th class="n">勝-敗</th><th class="n">キューブ差</th></tr>';
+    g.ranking.forEach(function (r) {
+      html += '<tr class="' + (tieRanks[r.rank] > 1 && (r.wins || r.losses || r.score) ? 'tied' : '') + '"><td class="n">' + r.rank + '</td><td>' + h(r.name) + '</td><td class="n">' + r.wins + '-' + r.losses + '</td><td class="n ' + sgnCls(r.score) + '">' + sgn(r.score) + '</td></tr>';
+    });
+    html += '</table></div><p class="note">黄色は同順位(勝ち数もキューブ差も同じ)です。</p>';
+    if (g.withdrawn && g.withdrawn.length) {
+      html += '<p class="note">離脱: ' + g.withdrawn.map(function (w) { return h(w.name) + '(' + w.wins + '勝 ' + sgn(w.score) + ')'; }).join('、') + '(順位には入りません)</p>';
+    }
+    return html + '</div>';
+  }
+
+  function gmRunTab(g) {
+    var html = '';
+    var rd = g.rounds[g.latestRound - 1];
+    html += '<div class="stats"><div class="stat"><b>' + g.entryCount + '</b><span>エントリー</span></div><div class="stat"><b>' + g.checkedInCount + '</b><span>チェックイン済み</span></div>' +
+      '<div class="stat"><b>' + g.latestRound + ' / ' + g.totalRounds + '</b><span>回戦</span></div><div class="stat"><b style="font-size:15px">' + (PHASE_NAME[phaseNow()] || '') + '</b><span>いま</span></div></div>';
+
+    if (g.alerts.length) {
+      html += '<div class="card bad"><h3>要確認(' + g.alerts.length + ')</h3>';
+      g.alerts.forEach(function (a) { html += '<div class="alert ' + a.level + '">' + h(a.text) + '</div>'; });
+      html += '</div>';
+    }
+
+    html += '<div class="card"><h2>進行</h2><div class="row">';
+    if (g.nextRound) {
+      html += '<button class="btn big" data-act="gmpreview"' + dis() + '>' + g.nextRound + '回戦の組み合わせを作る</button>';
+    } else if (g.regularDone) {
+      html += '<span class="chip g">' + (g.finished ? '全日程が終わりました(優勝・準優勝が決まりました)' : '全' + g.totalRounds + '回戦が終わりました') + '</span>';
+    } else {
+      html += '<span class="chip y">' + g.latestRound + '回戦の結果待ち(' + (rd ? rd.done + '/' + rd.count : '') + ')</span>';
+    }
+    if (g.latestRound > 0) html += '<button class="btn ghost" data-act="gmcancelround"' + dis() + '>' + g.latestRound + '回戦を取り消す</button>';
+    html += '</div>';
+    if (g.nextRound === 1) {
+      html += '<p class="note" style="margin-top:8px">1回戦を始めると、チェックインしていない人は外れます。チェックインの受付中は、全員が押し終わってから始めてください。</p>';
+      if (g.oddPool) html += '<p class="note">いまチェックイン済みは奇数の ' + g.checkedInCount + ' 人です。1人あまるので、「代打」が自動で入ります。</p>';
+    }
+    html += '</div>';
+
+    if (S.preview && g.nextRound && S.preview.round === g.nextRound) html += previewCard(g);
+
+    html += podiumCard(g);
+    if (g.finished) html += '<div class="card ok"><h2>次は参加賞の抽選とアンケート</h2><p>優勝・準優勝が決まりました。参加者の画面には、アンケートが出ています。</p><button class="btn" data-act="gmtab" data-id="prizes">賞品・送付タブを開く</button></div>';
+    var dm = g.matches.filter(function (m) { return m.isDecider; }).sort(function (a, b) { return a.table - b.table; });
+    if (dm.length) html += '<h2>決定戦の試合</h2><div class="gmgrid" style="margin-bottom:14px">' + dm.map(function (m) { return gmMatchCard(m, g); }).join('') + '</div>';
+    html += decksCard(g);
+    var cur = g.matches.filter(function (m) { return m.round === g.latestRound && !m.isDecider; }).sort(function (a, b) { return a.table - b.table; });
+    if (cur.length) html += '<h2>' + g.latestRound + '回戦の試合</h2><div class="gmgrid">' + cur.map(function (m) { return gmMatchCard(m, g); }).join('') + '</div>';
+    html += rankingCard(g);
+    return html;
+  }
+
+
+  // ---- 賞品・送付 ----
+  var POOL_LABEL = { pass: 'パス「はい」', all: '全員' };
+  function contactRaw(c) { return String(c || '').replace(/^[^:]*:\s*/, ''); }
+  function copyBtn(c) { return c ? ' <button class="btn ghost sm" data-act="copy" data-text="' + h(contactRaw(c)) + '">コピー</button>' : ''; }
+
+  function lotteryCard(g, pv) {
+    var lot = pv.lottery;
+    var html = '<div class="card ' + (lot.ready && lot.done ? 'ok' : 'hl') + '"><h2>参加賞の抽選(' + lot.drawnCount + ' / ' + lot.totalSlots + ')</h2>';
+    if (S.lastDraw) html += '<div class="lotnow">いま当たった人: <b>' + h(S.lastDraw.name) + '</b> さん<br><span class="small">' + h(S.lastDraw.prize) + '</span></div>';
+    var nx = lot.next;
+    if (lot.ready && nx) {
+      if (nx.eligible > 0) {
+        html += '<button class="btn big block" data-act="gmprizenext"' + dis() + '>次を抽選する(' + h(nx.name) + ' / 対象 ' + nx.eligible + '人)</button>';
+      } else {
+        html += '<div class="alert orange">「' + h(nx.name) + '」の対象者がいません。' + (nx.pool === 'pass' ? 'パス抽選「はい」の人が、全員すでに当選したか入賞しています。' : '') + '</div>' +
+          '<button class="btn" data-act="gmprizeskip"' + dis() + '>この賞品を見送って次へ</button>';
+      }
+    } else if (lot.ready && lot.done) {
+      html += '<p><b>すべての抽選が終わりました。</b>下の「送付チェック表」でDMを送ってください。</p>';
+    } else if (!lot.ready) {
+      html += '<p class="note">優勝・準優勝が決まると、抽選できます。</p>';
+    }
+    html += '<div style="overflow-x:auto;margin-top:10px"><table><tr><th class="n">#</th><th>賞品</th><th>対象</th><th>当選者</th></tr>';
+    lot.slots.forEach(function (sl) {
+      var w = sl.winner;
+      html += '<tr class="' + (sl.sent ? 'sent' : (sl.drawn && !sl.skipped ? 'won' : '')) + '"><td class="n">' + (sl.index + 1) + '</td><td>' + h(sl.name) + '</td><td>' + h(POOL_LABEL[sl.pool] || sl.pool) + '</td><td>' +
+        (w ? '<b>' + h(w.name) + '</b>' + (sl.sent ? ' <span class="chip g">DM済み</span>' : '') : (sl.skipped ? '<span class="chip">見送り</span>' : '<span class="muted">—</span>')) + '</td></tr>';
+    });
+    html += '</table></div>';
+    html += '<p class="note" style="margin-top:8px">優勝・準優勝の人と、すでに当たった人は対象から外れます。パスの枠は「パス抽選: はい」の人だけです。賞品の内容・本数は、スプレッドシートの「賞品」シートで変えられます(クレジットコードの本数は「設定」の creditCount)。</p>';
+    if (lot.drawnCount > 0) html += '<button class="btn ghost sm" data-act="gmprizeundo"' + dis() + '>直前の抽選を取り消す</button>';
+    return html + '</div>';
+  }
+
+  function sendCard(g, pv) {
+    var sd = pv.send;
+    if (!sd.rows.length && !sd.unanswered.length) return '';
+    var done = sd.rows.filter(function (r) { return r.sent; }).length;
+    var html = '<div class="card"><h2>送付チェック表(' + done + ' / ' + sd.rows.length + ' 送付済み)</h2>' +
+      '<p class="note">DMを送ったら「送付済みにする」を押します。送付済みのカードは緑になります。連絡先はこの画面だけに出ます。</p><div class="gmgrid">';
+    sd.rows.forEach(function (r) {
+      var item = r.target === 'gift' ? 'サプライズのギフト' + (pv.survey.giftAmount ? '(目安 ' + h(pv.survey.giftAmount) + ')' : '') : h(r.item);
+      var btn = r.sent
+        ? '<button class="btn ghost sm" data-act="gmsent" data-target="' + r.target + '" data-kind="' + h(r.kind) + '" data-id="' + h(r.id) + '" data-sent="0"' + dis() + '>✓ 済み(取り消す)</button>'
+        : '<button class="btn sm" data-act="gmsent" data-target="' + r.target + '" data-kind="' + h(r.kind) + '" data-id="' + h(r.id) + '" data-sent="1"' + dis() + '>送付済みにする</button>';
+      html += '<div class="mcard' + (r.sent ? ' done' : '') + '"><div class="vsl"><span>' + h(r.name) + '</span><span class="chip ' + (r.sent ? 'g' : (r.target === 'gift' ? 'm' : 'y')) + '">' + h(r.kind) + '</span></div>' +
+        '<div style="margin-top:6px;font-weight:700">' + item + '</div>' +
+        '<div class="note" style="margin-top:4px;word-break:break-all">' + h(r.contact) + copyBtn(r.contact) + '</div>' +
+        '<div class="btns">' + btn + '</div></div>';
+    });
+    html += '</div>';
+    if (sd.unanswered.length) {
+      html += '<details style="margin:12px 0 0"><summary>アンケート未回答 ' + sd.unanswered.length + ' 人</summary><div style="overflow-x:auto"><table class="tbl">' +
+        sd.unanswered.map(function (u) { return '<tr><td>' + h(u.name) + '</td><td>' + h(u.contact) + '</td></tr>'; }).join('') + '</table></div></details>';
+    }
+    return html + '</div>';
+  }
+
+  function surveyCard(g, pv) {
+    var sv = pv.survey, lot = pv.lottery;
+    var status = sv.open ? '<span class="chip g">受付中</span>' : (sv.stopped ? '<span class="chip y">停止中</span>' : (lot.ready ? '<span class="chip">期間終了</span>' : '<span class="chip">未開始</span>'));
+    var html = '<div class="card"><h2>アンケート(' + sv.answered + ' / ' + sv.eligible + ' 回答) ' + status + '</h2>';
+    if (lot.ready) {
+      html += sv.stopped
+        ? '<button class="btn" data-act="gmsurvey" data-open="1"' + dis() + '>受付を再開する</button>'
+        : '<button class="btn ghost" data-act="gmsurvey" data-open="0"' + dis() + '>受付を止める</button>';
+    }
+    if (sv.answered) {
+      var prefCount = {}, nextCount = {};
+      sv.rows.forEach(function (r) { if (r.pref) prefCount[r.pref] = (prefCount[r.pref] || 0) + 1; if (r.next) nextCount[r.next] = (nextCount[r.next] || 0) + 1; });
+      html += '<div class="stats" style="margin-top:12px"><div class="stat"><b>' + sv.avg + '</b><span>満足度の平均(5点満点)</span></div></div>';
+      html += '<p class="small"><b>希望の開始時間</b> ' + (Object.keys(prefCount).length ? ['19時', '20時', '21時', '22時', '23時以降'].map(function (k) { return '<span class="chip">' + k + ' ' + (prefCount[k] || 0) + '人</span>'; }).join(' ') : '(回答なし)') + '</p>';
+      html += '<p class="small"><b>次回参加</b> ' + ['はい', 'たぶん', 'いいえ'].map(function (k) { return '<span class="chip">' + k + ' ' + (nextCount[k] || 0) + '人</span>'; }).join(' ') + '</p>';
+      html += '<div style="overflow-x:auto"><table class="tbl"><tr><th>名前 / 感想</th><th class="n">満足度</th><th>次回</th><th>希望時間</th></tr>';
+      sv.rows.forEach(function (r) {
+        html += '<tr><td style="white-space:normal;min-width:150px"><b>' + h(r.name) + '</b>' + (r.comment ? '<div class="note" style="word-break:break-all">' + h(r.comment) + '</div>' : '') + '</td><td class="n">' + r.sat + '</td><td>' + h(r.next) + '</td><td>' + h(r.pref) + '</td></tr>';
+      });
+      html += '</table></div>';
+    } else {
+      html += '<p class="note" style="margin-top:8px">まだ回答はありません。優勝・準優勝が決まると、参加者の画面にアンケートが出ます(答えた人全員にサプライズのギフトを贈る案内つき)。</p>';
+    }
+    return html + '</div>';
+  }
+
+  function clearCard(g, pv) {
+    var b = pv.send.bulk, c = b.conds;
+    function ck(ok, text) { return '<div class="ck ' + (ok ? 'ok' : 'ng') + '">' + (ok ? '✓ ' : '・ ') + text + '</div>'; }
+    var html = '<div class="card ' + (b.clearedAt ? 'ok' : '') + '"><h2>連絡先の一斉削除</h2>' +
+      '<p>すべて終わったあとに、参加者全員の連絡先(Discord名・X名)をシートから消します。<b>名前・成績・賞品の記録は残ります。</b>元に戻せません。</p>' +
+      ck(c.lotteryDone, '参加賞の抽選が終わっている') + ck(c.surveyClosed, 'アンケートの受付を止めた(または期間が終わった)') +
+      ck(c.prizeAllSent, '優勝・準優勝・抽選の賞品のDMを、全員に送った') + ck(c.giftAllSent, 'アンケートに答えた人全員に、ギフトのDMを送った');
+    if (b.clearedAt) html += '<div class="alert info" style="margin-top:10px">' + h(b.clearedAt) + ' に ' + b.clearedCount + ' 人ぶんの連絡先を削除しました。</div>';
+    html += '<div style="margin-top:12px"><button class="btn red" data-act="gmclear"' + (b.canClear && !S.busy ? '' : ' disabled') + '>' + (b.count ? '連絡先 ' + b.count + ' 人ぶんを削除する' : '削除する連絡先がありません') + '</button></div>';
+    html += '<p class="note" style="margin-top:8px">スプレッドシートの「版の履歴」には、消す前の内容が残ります。必要なら、スプレッドシートの「ファイル → 版の履歴」から古い版を削除してください。</p>';
+    return html + '</div>';
+  }
+
+  function gmPrizesTab(g) {
+    var pv = g.prizeView;
+    if (!pv) return '<div class="card"><p class="muted">データがありません。画面を更新してください。</p></div>';
+    var html = '';
+    if (!pv.lottery.ready) html += '<div class="card warn"><h2>まだ使えません</h2><p>優勝・準優勝が決まると、参加賞の抽選とアンケートが始まります。「進行」タブで、決定戦などを進めてください。</p></div>';
+    html += lotteryCard(g, pv);
+    if (pv.lottery.ready) html += sendCard(g, pv) + surveyCard(g, pv) + clearCard(g, pv);
+    return html;
+  }
+
+  function gmMatchesTab(g) {
+    var html = '';
+    if (g.latestRound > 0) {
+      var opts = [['', '選ぶ']];
+      g.matches.filter(function (m) { return m.round === g.latestRound; }).forEach(function (m) { opts.push([m.p1, m.p1Name]); opts.push([m.p2, m.p2Name]); });
+      html += '<div class="card"><h2>' + g.latestRound + '回戦の入れ替え</h2><p class="note">結果の入っていない試合の2人を入れ替えます(入力済みのコードは消えます)。</p><div class="row">' + sel('s_a', opts, '') + sel('s_b', opts, '') +
+        '<button class="btn" data-act="gmswap"' + dis() + '>入れ替える</button></div></div>';
+    }
+    var dms = g.matches.filter(function (m) { return m.isDecider; }).sort(function (a, b) { return a.table - b.table; });
+    if (dms.length) html += '<h2>決定戦</h2><div class="gmgrid" style="margin-bottom:14px">' + dms.map(function (m) { return gmMatchCard(m, g); }).join('') + '</div>';
+    for (var r = g.latestRound; r >= 1; r--) {
+      var ms = g.matches.filter(function (m) { return m.round === r && !m.isDecider; }).sort(function (a, b) { return a.table - b.table; });
+      html += '<h2>' + r + '回戦</h2><div class="gmgrid" style="margin-bottom:14px">' + ms.map(function (m) { return gmMatchCard(m, g); }).join('') + '</div>';
+    }
+    if (!g.latestRound) html += '<div class="card"><p class="muted">まだ試合がありません。</p></div>';
+    return html;
+  }
+
+  var CFG_LABEL = {
+    title: '大会名', eventStart: '開始時刻(日本時間)', eventMinutes: '大会の長さ(分)', entryCloseAt: 'エントリー締切(日本時間。3:59まで → 04:00:00)',
+    checkinOpenBeforeMin: 'チェックイン開始(開始の何分前)', checkinCloseAfterMin: 'チェックイン締切(開始の何分後)', closeAfterHours: '終了後サイトを開ける時間(時間)',
+    totalRounds: '回戦数', roundMinutes: '1回戦の持ち時間の目安(分)', avoidPairs: '当たらないようにする人同士(例: Kiwi=乂 / 複数は ; で区切る)',
+    forfeitAfterMin: '不戦勝の候補にする時間(分)', forfeitMargin: '不戦勝で来た側の点(+N)', forfeitLossMargin: '不戦勝で来なかった側の点(−N)',
+    subFixedMargin: '代打に「固定」で勝った点(+N)', codeTakeoverMin: 'マッチコードを引き受けられるまでの分数', reportWarnMin: '承認待ちを赤くする時間(分)',
+    bonusThreshold: 'ボーナスの目標人数', bonusText: 'ボーナスの文言', creditCount: 'クレジットコードの本数', deckTopN: 'デッキ提出の対象(何位まで)',
+    deckMakerUrl: 'デッキ画像メーカーのURL(GM画面用)', giftAmount: 'ギフトの金額(メモ用・サイトには出ません)',
+    gmPass: 'GMの合言葉(変えるときだけ入力)', discordUrl: 'DiscordフリーチャットのURL', prizeChampion: '優勝賞品', prizeRunnerUp: '準優勝賞品', prizeLottery: '参加賞(抽選)の一覧(1行が1つ。①②③と番号が付きます)',
+    rulesText: '大会のルール(「ルール」タブ。1行が1項目)'
+  };
+
+  function gmSettingsTab(g) {
+    var html = '<div class="card"><h2>設定</h2><form data-form="gmconfig">';
+    Object.keys(CFG_LABEL).forEach(function (k) {
+      html += '<label>' + CFG_LABEL[k] + '</label>';
+      if (k === 'rulesText' || k === 'prizeLottery') html += '<textarea data-draft="cfg_' + k + '">' + h(dv('cfg_' + k, g.config[k])) + '</textarea>';
+      else if (k === 'gmPass') html += inp('cfg_' + k, { type: 'password', def: '', ph: g.gmPassSet ? '(設定済み。変えるときだけ入力)' : '(まだ設定されていません)' });
+      else html += inp('cfg_' + k, { def: g.config[k] });
+    });
+    html += '<div style="margin-top:14px"><button class="btn big" type="submit"' + dis() + '>設定を保存</button></div></form></div>';
+    html += '<details><summary>リハーサル用の道具</summary><p class="note" style="margin-top:10px">ダミーの参加者を入れて試せます。終わったら「ダミーだけ削除」を押してください。<b>本番のファイルでは使わないでください。</b></p>' +
+      '<div class="row"><input data-draft="d_n" value="' + h(dv('d_n', '20')) + '" inputmode="numeric" style="max-width:90px"><button class="btn ghost" data-act="gmdummy"' + dis() + '>ダミーを追加</button><button class="btn ghost" data-act="gmdummyci"' + dis() + '>ダミーを追加(チェックイン済み)</button></div>' +
+      '<div class="row" style="margin-top:8px"><button class="btn ghost" data-act="gmresetdummy"' + dis() + '>ダミーだけ削除</button><button class="btn red" data-act="gmresetall"' + dis() + '>全データを削除</button></div></details>';
+    var hi = g.historyInfo || { pairs: 0 };
+    html += '<details' + (S.histResult || String(dv('h_text')).trim() ? ' open' : '') + '><summary>過去の大会の対戦を取り込む(いま ' + hi.pairs + ' 組)</summary>' +
+      '<p class="note" style="margin-top:10px">前回の大会(ハロウィンカップなど)で当たった2人を、<b>1行に1試合</b>で貼り付けます。「A タブ B」「A vs B」「A,B」のどれでも読めます(スプレッドシートからそのままコピーして大丈夫です)。取り込んだ組は、組み合わせでできるだけ避けられます。同じ組は自動で1つにまとめます。</p>' +
+      '<label>対戦の一覧</label>' + ta('h_text', { rows: 8, ph: 'Alice vs Bob\nCarol vs Dave' }) +
+      '<div class="grid2"><div><label>大会名(メモ)</label>' + inp('h_memo', { def: 'ハロウィンカップ', max: 40 }) + '</div>' +
+      '<div><label>取り込み方</label>' + sel('h_mode', [['append', 'いまのデータに追加'], ['replace', 'いまのデータを消して入れ直す']], 'append') + '</div></div>' +
+      '<div class="row" style="margin-top:12px"><button class="btn" data-act="gmhistory"' + dis() + '>取り込む</button></div>';
+    if (S.histResult) {
+      var hr = S.histResult;
+      html += '<div class="alert info" style="margin-top:12px">追加 <b>' + hr.added + '</b> 組 / 重複でスキップ ' + hr.dup + ' 組 / 読み取れなかった行 ' + hr.bad + ' 行(いま合計 ' + hr.total + ' 組)' +
+        (hr.badLines && hr.badLines.length ? '<br>読み取れなかった例: ' + hr.badLines.map(function (t) { return h(t); }).join(' / ') : '') + '</div>';
+    }
+    html += '</details>';
+    html += '<details><summary>シートを手で直したとき</summary><p class="note" style="margin-top:10px">スプレッドシートを直接書き換えたら、ここを押すと画面に反映されます(通常は自動で反映されます)。</p>' +
+      '<button class="btn ghost" data-act="gmreload"' + dis() + '>シートから読み直す</button></details>';
+    return html;
+  }
+
+  function renderGm() {
+    var g = S.gm;
+    var ph0 = phaseNow();
+    var gtab = S.gmTab || ((ph0 === 'checkin' || ph0 === 'live' || ph0 === 'closed') ? 'run' : 'players');
+    var tabs = [['run', '進行' + (g.alerts.length ? '<span class="bd">' + g.alerts.length + '</span>' : '')], ['matches', '全試合'], ['prizes', '賞品・送付'], ['players', 'エントリー'], ['settings', '設定']];
+    var html = '<div class="hdr"><div class="eyebrow">GAME MASTER</div><h1>' + h(g.config.title) + ' — GM</h1><div class="sub">' + mdw(g.times.start) + ' ' + hm(g.times.start) + ' 開始</div></div>';
+    html += '<div class="tabs">' + tabs.map(function (t) { return '<div class="tab' + (gtab === t[0] ? ' on' : '') + '" data-act="gmtab" data-id="' + t[0] + '">' + t[1] + '</div>'; }).join('') + '</div>';
+    html += gtab === 'settings' ? gmSettingsTab(g) : (gtab === 'run' ? gmRunTab(g) : (gtab === 'matches' ? gmMatchesTab(g) : (gtab === 'prizes' ? gmPrizesTab(g) : gmPlayersTab(g))));
+    html += '<div class="center" style="margin-top:14px"><button class="btn ghost sm" data-act="gmlogout">GMをログアウト</button></div>';
+    return html;
+  }
+
+  // ============================================================
+  // ボタンの動き
+  // ============================================================
+  function refreshNow() {
+    if (S.mode === 'gm') {
+      if (!S.gmPass) return Promise.resolve();
+      return callApi('gmState', { pass: S.gmPass }).then(function (r) { if (r && r.ok) { S.offset = r.now - Date.now(); S.gm = r; render(); } });
+    }
+    if (S.myId) return refreshView();
+    return callApi('init').then(function (r) { if (r && r.ok) { S.pub = r; S.offset = r.now - Date.now(); render(); } });
+  }
+
+  // ログアウト(または、ログインできなくなったとき)
+  function dropLogin() {
+    S.view = null; S.myId = ''; S.sig = '';
+    store('dc_me', null);
+    clearDrafts('r_'); clearDrafts('code'); delete S.draft.showform; delete S.draft.l_pick;
+    render();
+  }
+  function refreshView() {
+    if (!S.myId) return Promise.resolve();
+    return callApi('view', { id: S.myId }).then(function (r) {
+      if (!r) return;
+      if (r.ok === false) { if (/入れません|終了/.test(r.error || '')) dropLogin(); return; }
+      S.offset = r.now - Date.now(); S.view = r; render();
+    });
+  }
+  // 参加者の操作(ログイン中の自分のidをつけて送る)
+  function vrun(action, payload, onOk) {
+    return run(action, Object.assign({ id: S.myId }, payload || {}), function (r) { S.view = r; if (onOk) onOk(r); });
+  }
+  function fallbackCopy(text, done) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      var ok = document.execCommand && document.execCommand('copy');
+      document.body.removeChild(ta);
+      if (ok) { done(); return; }
+    } catch (e) { /* 下へ */ }
+    toast('コピーできませんでした。コードを長押しして選んでください', 'err');
+  }
+
+  var ACTIONS = {
+    tab: function (el) { S.tab = el.getAttribute('data-id'); render(); },
+    modalclose: function () { S.modal = null; render(); },
+    modalyes: function () { var f = S.confirmYes; S.modal = null; S.confirmYes = null; render(); if (f) f(); },
+    gmtab: function (el) { S.gmTab = el.getAttribute('data-id'); render(); },
+    gmlogout: function () { S.gmPass = ''; S.gm = null; sstore('dc_gm', null); render(); },
+    gmplayeredit: function (el) {
+      var id = el.getAttribute('data-id');
+      var p = S.gm.players.filter(function (x) { return x.id === id; })[0];
+      if (!p) return;
+      S.draft.pe_name = p.name; S.draft.pe_ctype = p.contactType; S.draft.pe_contact = p.contact;
+      S.draft.pe_pass = p.pass === 'はい' ? 'yes' : (p.pass === 'いいえ' ? 'no' : ''); S.draft.pe_note = p.note;
+      S.modal = {
+        title: '参加者を編集',
+        body: function () {
+          return '<label>ユーザーネーム</label>' + inp('pe_name', { max: 30 }) +
+            '<label>連絡先の種類</label>' + sel('pe_ctype', [['', '選んでください'], ['Discord', 'Discord'], ['X', 'X']], '') +
+            '<label>連絡先の名前</label>' + inp('pe_contact', { max: 40 }) +
+            '<label>パス抽選</label>' + sel('pe_pass', [['', '選んでください'], ['yes', 'はい'], ['no', 'いいえ']], '') +
+            '<label>メモ</label>' + inp('pe_note', { max: 60 });
+        },
+        buttons: [{ label: 'やめる', act: 'modalclose', cls: 'ghost' }, { label: '保存', act: 'gmplayersave', id: id }]
+      };
+      render();
+    },
+    gmplayersave: function (el) {
+      gmRun('gmPlayerSave', { id: el.getAttribute('data-id'), name: dv('pe_name'), contactType: dv('pe_ctype'), contact: dv('pe_contact'), passLottery: dv('pe_pass'), note: dv('pe_note') }, function () {
+        S.modal = null; clearDrafts('pe_'); toast('保存しました', 'good');
+      });
+    },
+    gmplayerdel: function (el) {
+      var id = el.getAttribute('data-id');
+      var p = S.gm.players.filter(function (x) { return x.id === id; })[0];
+      if (!p) return;
+      openConfirm('削除', '「' + p.name + '」を削除します。元に戻せません。(取り消すだけなら、状態を「キャンセル」にしてください)', '削除する', function () {
+        gmRun('gmPlayerDelete', { id: id }, function () { toast('削除しました', 'good'); });
+      }, 'red');
+    },
+    gmdummy: function () {
+      gmRun('gmDummy', { op: 'add', n: dv('d_n', '20') }, function (r) { toast('ダミーを ' + (r.extra ? r.extra.added : 0) + ' 人追加しました', 'good'); });
+    },
+    gmresetdummy: function () {
+      openConfirm('ダミーを削除', 'ダミーの参加者を削除します。', '削除する', function () {
+        gmRun('gmReset', { scope: 'dummy', confirm: 'RESET' }, function () { toast('削除しました', 'good'); });
+      }, 'red');
+    },
+    gmresetall: function () {
+      S.draft.reset_word = '';
+      S.modal = {
+        title: '全データを削除',
+        body: function () {
+          return '<p>参加者をすべて削除します。<b>元に戻せません。</b>本番のファイルでは押さないでください。</p><p class="note">続けるなら、下の欄に <b>RESET</b> と入力してください。</p>' + inp('reset_word', { max: 10 });
+        },
+        buttons: [{ label: 'やめる', act: 'modalclose', cls: 'ghost' }, { label: '全部削除する', act: 'gmresetallgo', cls: 'red' }]
+      };
+      render();
+    },
+    gmresetallgo: function () {
+      gmRun('gmReset', { scope: 'all', confirm: dv('reset_word') }, function () { S.modal = null; toast('削除しました', 'good'); });
+    },
+    gmreload: function () { gmRun('gmReload', {}, function () { toast('シートから読み直しました', 'good'); }); },
+
+    // ---- 参加者
+    pick: function (el) { S.draft.l_pick = el.getAttribute('data-id'); render(); },
+    login: function () {
+      var id = S.draft.l_pick;
+      if (!id) return;
+      run('login', { id: id }, function (r) {
+        S.view = r; S.myId = r.me.id; S.sig = '';
+        store('dc_me', r.me.id);
+        delete S.draft.l_pick; delete S.draft.l_filter;
+      });
+    },
+    logout: function () { dropLogin(); },
+    checkin: function () { vrun('checkin', {}, function () { toast('チェックインしました', 'good'); }); },
+    refresh: function () { refreshView().then(function () { toast('更新しました'); }, function () { toast('通信に失敗しました', 'err'); }); },
+    copy: function (el) {
+      var text = el.getAttribute('data-text') || '';
+      var done = function () { toast('コピーしました', 'good'); };
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text, done); }); return; }
+      } catch (e) { /* 下へ */ }
+      fallbackCopy(text, done);
+    },
+    showform: function () { S.draft.showform = true; render(); },
+    approve: function () { vrun('approve', { matchId: S.view.match.id }, function () { toast('承認しました', 'good'); }); },
+    handover: function () {
+      openConfirm('コードの入力をお願いする', 'マッチコードを入力する人を、相手に交代します。相手の画面に入力欄が出ます。', 'お願いする', function () {
+        vrun('codeHandover', { matchId: S.view.match.id }, function () { toast('相手に入力をお願いしました', 'good'); });
+      });
+    },
+    takeover: function () { vrun('codeTakeover', { matchId: S.view.match.id }, function () { toast('あなたが入力する番になりました', 'good'); }); },
+    subfixed: function () {
+      var mg = S.view.subFixedMargin;
+      openConfirm('固定で勝つ', '対戦せずに、' + mg + '-0 の勝ち(' + sgn(mg) + ')が確定します。選んだあとは変えられません。', '固定で勝つ', function () {
+        vrun('subChoose', { matchId: S.view.match.id, choice: 'fixed' }, function () { toast('固定で確定しました', 'good'); });
+      });
+    },
+    subreal: function () {
+      openConfirm('実際に対戦する', '代打と実際に対戦します。選んだあとは変えられません。', '対戦する', function () {
+        vrun('subChoose', { matchId: S.view.match.id, choice: 'real' }, function () { toast('実戦にしました', 'good'); });
+      });
+    },
+
+    // ---- GM「進行」
+    gmpreview: function () {
+      gmRun('gmPairPreview', {}, function (r) { S.preview = r.extra || null; delete S.draft.pv_a; delete S.draft.pv_b; });
+    },
+    pvclose: function () { S.preview = null; render(); },
+    pvswap: function () {
+      var a = dv('pv_a'), b = dv('pv_b'), pv = S.preview;
+      if (!pv) return;
+      if (!a || !b || a === b) { toast('入れ替える2人を選んでください', 'err'); return; }
+      var pairs = pv.pairs.map(function (p) { return [p.p1.id, p.p2.id]; });
+      var ia = -1, ib = -1, ja = 0, jb = 0;
+      pairs.forEach(function (pr, i) { pr.forEach(function (id, j) { if (id === a) { ia = i; ja = j; } if (id === b) { ib = i; jb = j; } }); });
+      if (ia < 0 || ib < 0) { toast('2人が見つかりません', 'err'); return; }
+      if (ia === ib) { toast('同じ卓の2人です', 'err'); return; }
+      pairs[ia][ja] = b; pairs[ib][jb] = a;
+      gmRun('gmPairPreview', { pairs: pairs }, function (r) { S.preview = r.extra || null; delete S.draft.pv_a; delete S.draft.pv_b; toast('入れ替えました', 'good'); });
+    },
+    gmstart: function () {
+      var pv = S.preview;
+      if (!pv) return;
+      var pairs = pv.pairs.map(function (p) { return [p.p1.id, p.p2.id]; });
+      var warn = (pv.warnings || []).length ? '\n\n注意が ' + pv.warnings.length + ' 件あります。このまま始めてよいですか?' : '';
+      openConfirm(pv.round + '回戦を始める', '参加者の画面に、対戦相手が表示されます。' + warn, '始める', function () {
+        gmRun('gmStartRound', { round: pv.round, pairs: pairs }, function () { S.preview = null; toast(pv.round + '回戦を始めました', 'good'); });
+      });
+    },
+    gmcancelround: function () {
+      var n = S.gm.latestRound;
+      openConfirm(n + '回戦を取り消す', n + '回戦の組み合わせを取り消します。入力済みのコードや結果もすべて消えます。', '取り消す', function () {
+        gmRun('gmCancelRound', { force: true }, function () { S.preview = null; S.edit = ''; S.codeEdit = ''; toast('取り消しました', 'good'); });
+      }, 'red');
+    },
+    gmedit: function (el) {
+      var m = gmFind(el.getAttribute('data-id'));
+      if (!m) return;
+      var rep = m.rep1 || m.rep2;
+      S.edit = m.id; S.codeEdit = '';
+      S.draft.g_c1 = (m.c1 !== null && m.c1 !== undefined) ? String(m.c1) : (rep ? String(rep.c1) : '');
+      S.draft.g_c2 = (m.c2 !== null && m.c2 !== undefined) ? String(m.c2) : (rep ? String(rep.c2) : '');
+      S.draft.g_w = m.winner || '';
+      render();
+    },
+    gmeditclose: function () { S.edit = ''; clearDrafts('g_c'); delete S.draft.g_w; render(); },
+    gmcodeedit: function (el) {
+      var m = gmFind(el.getAttribute('data-id'));
+      if (!m) return;
+      S.codeEdit = m.id; S.edit = '';
+      S.draft.g_code = m.code || '';
+      render();
+    },
+    gmcodeclose: function () { S.codeEdit = ''; delete S.draft.g_code; render(); },
+    gmforfeit: function (el) {
+      var m = gmFind(el.getAttribute('data-id'));
+      if (!m) return;
+      var absent = el.getAttribute('data-w');
+      var an = absent === 'p1' ? m.p1Name : m.p2Name, pn = absent === 'p1' ? m.p2Name : m.p1Name;
+      var c = S.gm.config;
+      openConfirm('不戦勝にする', '「' + an + '」が来なかったことにします。\n「' + pn + '」は不戦勝(' + sgn(c.forfeitMargin) + ')、「' + an + '」は ' + sgn(-Number(c.forfeitLossMargin)) + ' になります。', '確定する', function () {
+        gmRun('gmForfeit', { matchId: m.id, absent: absent }, function () { toast('不戦勝にしました', 'good'); });
+      });
+    },
+    gmvoid: function (el) {
+      var m = gmFind(el.getAttribute('data-id'));
+      if (!m) return;
+      openConfirm('試合を無効にする', '「' + m.p1Name + ' vs ' + m.p2Name + '」を無効にします。2人とも勝敗・キューブ差に数えません。', '無効にする', function () {
+        gmRun('gmVoid', { matchId: m.id }, function () { toast('無効にしました', 'good'); });
+      });
+    },
+    gmreopen: function (el) {
+      var m = gmFind(el.getAttribute('data-id'));
+      if (!m) return;
+      openConfirm('結果を消してやり直す', '「' + m.p1Name + ' vs ' + m.p2Name + '」の結果を消して、未入力に戻します。', 'やり直す', function () {
+        gmRun('gmReopen', { matchId: m.id }, function () { toast('未入力に戻しました', 'good'); });
+      });
+    },
+    gmsubfix: function (el) {
+      var m = gmFind(el.getAttribute('data-id'));
+      if (!m) return;
+      var mg = S.gm.config.subFixedMargin;
+      openConfirm('固定にする', '本人の代わりに「固定」を選びます。' + mg + '-0 で、本物の選手の勝ち(' + sgn(mg) + ')になります。', '固定にする', function () {
+        gmRun('gmSubFix', { matchId: m.id }, function () { toast('固定にしました', 'good'); });
+      });
+    },
+    gmswap: function () {
+      var a = dv('s_a'), b = dv('s_b');
+      if (!a || !b || a === b) { toast('入れ替える2人を選んでください', 'err'); return; }
+      gmRun('gmSwap', { a: a, b: b }, function () { delete S.draft.s_a; delete S.draft.s_b; toast('入れ替えました', 'good'); });
+    },
+    deckedit: function () { S.draft.deckedit = true; render(); },
+
+    // ---- 参加者: アンケート
+    svpick: function (el) {
+      var k = el.getAttribute('data-k'), v = el.getAttribute('data-v');
+      if (k !== 'sv_sat' && S.draft[k] === v) delete S.draft[k]; else S.draft[k] = v;
+      render();
+    },
+    svedit: function () {
+      var a = S.view && S.view.survey && S.view.survey.answer;
+      if (a) { S.draft.sv_sat = String(a.sat); S.draft.sv_comment = a.comment || ''; S.draft.sv_next = a.next || ''; S.draft.sv_pref = a.pref || ''; }
+      S.draft.svedit = true; render();
+    },
+
+    // ---- GM: 賞品の抽選・送付・アンケート・連絡先の削除
+    gmprizenext: function () {
+      var lot = S.gm.prizeView.lottery;
+      gmRun('gmPrizeNext', { index: lot.drawnCount }, function (r) {
+        S.lastDraw = r.extra || null;
+        if (r.extra) toast('当選: ' + r.extra.name + ' さん(' + r.extra.prize + ')', 'good');
+      });
+    },
+    gmprizeskip: function () {
+      var lot = S.gm.prizeView.lottery;
+      openConfirm('この賞品を見送る', '「' + (lot.next ? lot.next.name : '') + '」は対象者がいないため、当選者なしにして次へ進みます。', '見送る', function () {
+        gmRun('gmPrizeSkip', { index: lot.drawnCount }, function () { S.lastDraw = null; toast('見送りました', 'good'); });
+      });
+    },
+    gmprizeundo: function () {
+      openConfirm('直前の抽選を取り消す', '直前に抽選した1件を取り消します(DM送付済みのものは取り消せません)。', '取り消す', function () {
+        gmRun('gmPrizeUndo', {}, function () { S.lastDraw = null; toast('取り消しました', 'good'); });
+      }, 'red');
+    },
+    gmsent: function (el) {
+      gmRun('gmSent', { target: el.getAttribute('data-target'), kind: el.getAttribute('data-kind'), id: el.getAttribute('data-id'), sent: el.getAttribute('data-sent') === '1' });
+    },
+    gmsurvey: function (el) {
+      var open = el.getAttribute('data-open') === '1';
+      gmRun('gmSurveySwitch', { open: open }, function () { toast(open ? 'アンケートの受付を再開しました' : 'アンケートの受付を止めました', 'good'); });
+    },
+    gmclear: function () {
+      var b = S.gm.prizeView.send.bulk;
+      openConfirm('連絡先を一斉に削除(1/2)', '参加者 ' + b.count + ' 人ぶんの連絡先(Discord名・X名)を、スプレッドシートから削除します。\n名前・成績・賞品の記録は残ります。\n\nここで消すのは個人情報です。DMの送付がすべて終わっていることを、送付チェック表で確かめてください。', '次へ進む', function () {
+        openConfirm('連絡先を一斉に削除(2/2)', '本当に削除しますか?元に戻せません。', '削除する', function () {
+          gmRun('gmClearContacts', { confirmed: true }, function (r) { toast((r.extra ? r.extra.cleared : 0) + ' 人ぶんの連絡先を削除しました', 'good'); });
+        }, 'red');
+      }, 'red');
+    },
+
+    // ---- GM: 決定戦・入賞者・デッキ・過去対戦
+    gmdecider: function (el) {
+      var nx = S.gm.podium.next;
+      if (!nx) return;
+      var a, b;
+      if (nx.auto) { a = nx.cands[0]; b = nx.cands[1]; }
+      else {
+        var ia = dv('dec_a'), ib = dv('dec_b');
+        if (!ia || !ib || ia === ib) { toast('決定戦に出る2人を選んでください', 'err'); return; }
+        a = nx.cands.filter(function (c) { return c.id === ia; })[0]; b = nx.cands.filter(function (c) { return c.id === ib; })[0];
+        if (!a || !b) { toast('同率の人の中から選んでください', 'err'); return; }
+      }
+      openConfirm(nx.label + 'を始める', '「' + a.name + ' vs ' + b.name + '」の' + nx.label + 'を始めます。参加者の画面に、決定戦の対戦相手が出ます。', '始める', function () {
+        gmRun('gmDeciderStart', { slot: nx.slot, a: a.id, b: b.id }, function () { delete S.draft.dec_a; delete S.draft.dec_b; toast(nx.label + 'を始めました', 'good'); });
+      });
+    },
+    gmdecidercancel: function (el) {
+      var id = el.getAttribute('data-id');
+      openConfirm('決定戦を取り消す', 'この決定戦を取り消します。入力済みのコードや結果も消え、決定戦をやり直せます。', '取り消す', function () {
+        gmRun('gmDeciderCancel', { matchId: id }, function () { S.edit = ''; S.codeEdit = ''; toast('取り消しました', 'good'); });
+      }, 'red');
+    },
+    gmpodiumset: function () {
+      var c = dv('pod_c', S.gm.podium.manualChampion), r = dv('pod_r', S.gm.podium.manualRunnerUp);
+      if (!c && !r) { toast('優勝か準優勝を選んでください(自動に戻すときは「指定を解除」)', 'err'); return; }
+      openConfirm('手で決める', '決定戦を待たずに、優勝・準優勝を指定します。よろしいですか?', '決める', function () {
+        gmRun('gmPodiumSet', { champion: c, runnerUp: r }, function () { clearDrafts('pod_'); toast('指定しました', 'good'); });
+      });
+    },
+    gmpodiumclear: function () {
+      gmRun('gmPodiumSet', { champion: '', runnerUp: '' }, function () { clearDrafts('pod_'); toast('指定を解除しました', 'good'); });
+    },
+    gmdeckedit: function (el) {
+      var id = el.getAttribute('data-id');
+      var d = S.gm.decks.filter(function (x) { return x.id === id; })[0];
+      if (!d) return;
+      S.draft.gd_code = '';
+      S.modal = {
+        title: d.name + ' さんのデッキコードを入れる',
+        body: function () { return '<p class="note">Discordなどで受け取ったデッキコードを、代わりに入れます。</p>' + ta('gd_code', { cls: 'code-in', rows: 4, ph: 'デッキコード' }); },
+        buttons: [{ label: 'やめる', act: 'modalclose', cls: 'ghost' }, { label: '保存', act: 'gmdecksave', id: id }]
+      };
+      render();
+    },
+    gmdecksave: function (el) {
+      var raw = String(dv('gd_code', ''));
+      var code = (raw.normalize ? raw.normalize('NFKC') : raw).replace(/[\u0000-\u001f\u007f\s]/g, '');
+      if (!code) { toast('デッキコードを入力してください', 'err'); return; }
+      gmRun('gmDeckSet', { id: el.getAttribute('data-id'), code: code }, function () { S.modal = null; clearDrafts('gd_'); toast('保存しました', 'good'); });
+    },
+    gmhistory: function () {
+      if (!String(dv('h_text')).trim()) { toast('対戦の一覧を貼り付けてください', 'err'); return; }
+      var go = function () {
+        gmRun('gmHistoryImport', { text: dv('h_text'), memo: dv('h_memo', 'ハロウィンカップ'), mode: dv('h_mode', 'append') }, function (r) {
+          S.histResult = r.extra || null; clearDrafts('h_text');
+          toast('取り込みました(' + (r.extra ? r.extra.added : 0) + '組を追加)', 'good');
+        });
+      };
+      if (dv('h_mode', 'append') === 'replace') openConfirm('入れ直す', 'いまの過去対戦のデータをすべて消して、貼り付けた内容に入れ替えます。', '入れ直す', go, 'red');
+      else go();
+    },
+    gmdummyci: function () {
+      gmRun('gmDummy', { op: 'add', n: dv('d_n', '20'), checkedin: true }, function (r) { toast('ダミー(チェックイン済み)を ' + (r.extra ? r.extra.added : 0) + ' 人追加しました', 'good'); });
+    }
+  };
+
+  var FORMS = {
+    entry: function () {
+      run('entry', { name: dv('e_name'), contactType: dv('e_ctype'), contact: dv('e_contact'), passLottery: dv('e_pass') }, function (r) {
+        S.justEntered = r.name;
+        store('dc_entered', r.name);
+        clearDrafts('e_');
+        refreshNow();
+      });
+    },
+    cancel: function () {
+      var name = dv('c_name'), contact = dv('c_contact');
+      if (!String(name).trim() || !String(contact).trim()) { toast('ユーザーネームと連絡先の名前の両方を入力してください', 'err'); return; }
+      openConfirm('エントリーのキャンセル', '「' + String(name).trim() + '」のエントリーをキャンセルします。よろしいですか?', 'キャンセルする', function () {
+        run('cancel', { name: name, contact: contact }, function (r) {
+          toast('キャンセルしました', 'good');
+          clearDrafts('c_');
+          S.justEntered = '';
+          var mine = load('dc_entered');
+          if (mine && String(mine).replace(/\s+/g, '').toLowerCase() === String(r.name).replace(/\s+/g, '').toLowerCase()) store('dc_entered', null);
+          refreshNow();
+        });
+      });
+    },
+    gmlogin: function () {
+      var pass = dv('g_pass');
+      S.busy = true; render();
+      callApi('gmState', { pass: pass }).then(function (r) {
+        S.busy = false;
+        if (!r || r.ok === false) { toast((r && r.error) || 'うまくいきませんでした', 'err'); render(); return; }
+        S.gmPass = pass; S.gm = r; S.offset = r.now - Date.now();
+        sstore('dc_gm', pass); delete S.draft.g_pass; render();
+      }, function () { S.busy = false; toast('通信に失敗しました', 'err'); render(); });
+    },
+    gmadd: function () {
+      gmRun('gmPlayerSave', { name: dv('a_name'), contactType: dv('a_ctype'), contact: dv('a_contact'), passLottery: dv('a_pass') }, function () { clearDrafts('a_'); toast('追加しました', 'good'); });
+    },
+    report: function () {
+      var mt = S.view && S.view.match;
+      if (!mt) return;
+      if (dv('r_mine') === '' || dv('r_theirs') === '') { toast('自分と相手の残りキューブを、両方選んでください', 'err'); return; }
+      vrun('report', { matchId: mt.id, mine: dv('r_mine'), theirs: dv('r_theirs') }, function () {
+        clearDrafts('r_'); delete S.draft.showform; toast('送信しました', 'good');
+      });
+    },
+    code: function () {
+      var mt = S.view && S.view.match;
+      if (!mt) return;
+      var raw = String(dv('code', ''));
+      var code = (raw.normalize ? raw.normalize('NFKC') : raw).replace(/\s+/g, '');
+      if (!code) { toast('コードを入力してください', 'err'); return; }
+      var send = function () {
+        vrun('postCode', { matchId: mt.id, code: code }, function () { clearDrafts('code'); toast('コードを送信しました', 'good'); });
+      };
+      if (!/^\d{5}$/.test(code)) openConfirm('コードの確認', '「' + code + '」は5桁の数字ではありません。このまま送りますか?', 'このまま送る', send);
+      else send();
+    },
+    deck: function () {
+      var raw = String(dv('deck_code', ''));
+      var code = (raw.normalize ? raw.normalize('NFKC') : raw).replace(/[\u0000-\u001f\u007f\s]/g, '');
+      if (!code) { toast('デッキコードを貼り付けてください', 'err'); return; }
+      if (code.length > 2000) { toast('長すぎます。デッキコードだけを貼り付けてください', 'err'); return; }
+      var send = function () {
+        vrun('deckSubmit', { code: code }, function () { clearDrafts('deck_'); delete S.draft.deckedit; toast('提出しました', 'good'); });
+      };
+      if (code.length < 20 || !/^[A-Za-z0-9+\/=_-]+$/.test(code)) openConfirm('デッキコードの確認', 'デッキコードではなさそうです(短すぎる、または記号などが混ざっています)。このまま送りますか?', 'このまま送る', send);
+      else send();
+    },
+    survey: function () {
+      var sat = Number(dv('sv_sat', ''));
+      if (!(sat >= 1 && sat <= 5)) { toast('満足度を1〜5から選んでください', 'err'); return; }
+      vrun('surveySubmit', { sat: sat, comment: dv('sv_comment', ''), next: dv('sv_next', ''), pref: dv('sv_pref', '') }, function () {
+        clearDrafts('sv_'); delete S.draft.svedit; toast('ありがとうございました!', 'good');
+      });
+    },
+    gmresult: function () {
+      if (dv('g_c1') === '' || dv('g_c2') === '') { toast('2人の残りキューブを選んでください', 'err'); return; }
+      gmRun('gmResult', { matchId: S.edit, c1: dv('g_c1'), c2: dv('g_c2'), winner: dv('g_w') }, function () {
+        S.edit = ''; clearDrafts('g_c'); delete S.draft.g_w; toast('確定しました', 'good');
+      });
+    },
+    gmcode: function () {
+      gmRun('gmMatchCode', { matchId: S.codeEdit, code: dv('g_code') }, function () { S.codeEdit = ''; delete S.draft.g_code; toast('保存しました', 'good'); });
+    },
+    gmconfig: function () {
+      var values = {};
+      Object.keys(CFG_LABEL).forEach(function (k) {
+        var v = S.draft['cfg_' + k];
+        if (k === 'gmPass') { if (v !== undefined && String(v).trim()) values[k] = v; return; }
+        if (v !== undefined && v !== S.gm.config[k]) values[k] = v;
+      });
+      if (!Object.keys(values).length) { toast('変更はありません'); return; }
+      var newPass = values.gmPass;
+      gmRun('gmConfig', { values: values }, function () {
+        clearDrafts('cfg_');
+        if (newPass) { S.gmPass = newPass; sstore('dc_gm', newPass); }
+        toast('保存しました', 'good');
+      });
+    }
+  };
+
+  // ============================================================
+  // 入力・クリックの受け口
+  // ============================================================
+  document.body.addEventListener('click', function (ev) {
+    var el = ev.target.closest ? ev.target.closest('[data-act]') : null;
+    if (!el || el.disabled) return;
+    var fn = ACTIONS[el.getAttribute('data-act')];
+    if (fn) { ev.preventDefault(); fn(el); }
+  });
+  function onField(ev) {
+    var el = ev.target;
+    if (!el.getAttribute) return;
+    var key = el.getAttribute('data-draft');
+    if (key) {
+      S.draft[key] = el.value;
+      if (key === 'e_ctype') render();
+      // 名前の絞り込みは、入力中の欄を作り直さないよう、リストの部分だけ描き直す(日本語入力が途切れないように)
+      if (key === 'l_filter') { var nm = document.getElementById('names'); if (nm) nm.innerHTML = namesHtml(); }
+      if (key === 'r_mine' || key === 'r_theirs') updatePreviewLine();
+    }
+    var ch = el.getAttribute('data-change');
+    if (ch === 'gmstatus' && ev.type === 'change') {
+      gmRun('gmPlayerStatus', { id: el.getAttribute('data-id'), status: el.value }, function () { toast('状態を変えました', 'good'); });
+    }
+  }
+  document.body.addEventListener('input', onField);
+  document.body.addEventListener('change', onField);
+  document.body.addEventListener('submit', function (ev) {
+    var f = ev.target.getAttribute ? ev.target.getAttribute('data-form') : null;
+    if (!f) return;
+    ev.preventDefault();
+    if (S.busy) return;
+    if (FORMS[f]) FORMS[f](ev.target);
+  });
+
+  // ============================================================
+  // 自動更新と時計
+  // ============================================================
+  function sigOf(r) {
+    return JSON.stringify(r, function (k, v) { return (k === 'now') ? undefined : v; });
+  }
+
+  // 選択欄(プルダウン)を開いている最中に画面を描き直すと、閉じてしまうので、そのときは描き直しを後回しにする
+  function selecting() {
+    var a = document.activeElement;
+    return !!(a && a.tagName === 'SELECT' && $app.contains(a));
+  }
+
+  function poll() {
+    if (S.busy || S.modal) return Promise.resolve();
+    if (S.mode === 'gm') {
+      if (!S.gmPass) return Promise.resolve();
+      return callApi('gmState', { pass: S.gmPass }).then(function (r) {
+        if (!r || !r.ok) return;
+        S.offset = r.now - Date.now();
+        var s = sigOf(r);
+        if (s !== S.sig) { S.gm = r; if (!S.busy && !S.modal && !selecting()) { S.sig = s; render(); } }
+      });
+    }
+    if (S.myId) {
+      return callApi('view', { id: S.myId }).then(function (r) {
+        if (!r) return;
+        if (r.ok === false) { if (/入れません|終了/.test(r.error || '')) dropLogin(); return; }
+        S.offset = r.now - Date.now();
+        var s = sigOf(r);
+        if (s !== S.sig) { S.view = r; if (!S.busy && !S.modal && !selecting()) { S.sig = s; render(); } }
+      });
+    }
+    return callApi('init').then(function (r) {
+      if (!r || !r.ok) return;
+      S.offset = r.now - Date.now();
+      var s = sigOf(r);
+      if (s !== S.sig) { S.pub = r; if (!S.busy && !S.modal && !selecting()) { S.sig = s; render(); } }
+    });
+  }
+
+  function schedulePoll() {
+    clearTimeout(S.pollT);
+    var delay = S.mode === 'gm' ? 5000 : (S.myId ? 8000 : 25000);
+    if (document.hidden) delay = 30000;
+    S.pollT = setTimeout(function () {
+      var done = function () { schedulePoll(); };
+      var p;
+      try { p = poll(); } catch (e) { p = null; }
+      if (p && p.then) p.then(done, done); else done();
+    }, delay);
+  }
+
+  setInterval(function () {
+    var n = nowS();
+    var els = document.querySelectorAll('[data-cd]');
+    for (var i = 0; i < els.length; i++) {
+      els[i].textContent = cdText(Number(els[i].getAttribute('data-cd')) - n, els[i].getAttribute('data-cm') || '');
+    }
+    var ph = phaseNow();
+    if (ph && S.phaseShown && ph !== S.phaseShown && !S.modal) {
+      S.phaseShown = ph;
+      render();
+      refreshNow();
+    }
+  }, 1000);
+
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { schedulePoll(); poll(); } });
+  window.addEventListener('error', function (e) { try { toast('画面でエラー: ' + (e.message || ''), 'err'); } catch (x) { /* 無視 */ } });
+
+  // ============================================================
+  // 起動
+  // ============================================================
+  function boot() {
+    if (S.mode === 'gm') {
+      var saved = sload('dc_gm');
+      if (saved) {
+        callApi('gmState', { pass: saved }).then(function (r) {
+          if (r && r.ok) { S.gmPass = saved; S.gm = r; S.offset = r.now - Date.now(); }
+          render();
+        }, function () { render(); });
+      }
+      render();
+      schedulePoll();
+      return;
+    }
+    callApi('init').then(function (r) {
+      if (r && r.ok) { S.pub = r; S.offset = r.now - Date.now(); }
+    }).then(function () {
+      // 前にログインしていた端末なら、自動でログインし直す
+      var saved = load('dc_me');
+      if (saved && S.pub && S.pub.now >= S.pub.times.checkinOpen && S.pub.now < S.pub.times.siteClose) {
+        S.myId = saved;
+        return callApi('view', { id: saved }).then(function (r) {
+          if (r && r.ok) { S.view = r; S.offset = r.now - Date.now(); }
+          else { S.myId = ''; store('dc_me', null); }
+        }, function () { /* 通信できなかったときは、ログインの記録を残して次の更新を待つ */ });
+      }
+    }).then(function () { render(); schedulePoll(); }, function (e) {
+      $app.innerHTML = '<div class="card bad"><h2>つながりませんでした</h2><p>' + h(e && e.message ? e.message : '') + '</p><button class="btn" onclick="location.reload()">もう一度読み込む</button></div>';
+    });
+  }
+  boot();
+})();
+</script>
+</body>
+</html>
