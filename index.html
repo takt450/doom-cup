@@ -5,172 +5,261 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <base target="_blank">
+<meta name="theme-color" content="#0B120D">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Serif+JP:wght@900&display=swap">
 <title>ドゥームカップ</title>
 <style>
+/* ドゥームカップ — 案D「布告 × スコアボード」
+   ・参加者のトップ/エントリー/ルールは「布告」(太い罫線・番号付きの箇条・面は角なし・光なし)
+   ・当日の表と試合カードは「スコアボード」(等幅の数字・細い罫線・少ない色)
+   ・書体: タイトル「ドゥームカップ」だけ極太の明朝(Noto Serif JP)、それ以外はふつうのゴシック(Noto Sans JP)、数字は等幅(IBM Plex Mono)
+   ・色: 緑は見出しの線とボタンだけ / 金は賞品だけ / 赤は取り消しと誤りだけ
+   ・読みやすさの基準: JIS X 8341-3 / WCAG 2.2 AA
+       文字 4.5:1 以上、入力欄やボタンの枠 3:1 以上、フォーカスの輪郭、
+       本文 16px・行間 1.75、押す場所 44px 以上、色だけで状態を伝えない
+   ・CSS変数の名前は従来どおり(--bg --card --line --text --muted --accent ...)。--line2 --gold を追加 */
 :root {
-  --bg: #070b08; --bg2: #0b120d; --card: #0f1711; --card2: #162219; --line: #27402e;
+  color-scheme: dark;
+  --bg: #0b120d; --bg2: #070c08; --card: #111a13; --card2: #18251b; --line: #2a3b2f; --line2: #6a8573;
   --text: #f3faf5; --muted: #b4c8b9; --accent: #3ddc6a; --accent2: #8af5a8; --metal: #9fb0a6;
-  --red: #ff5d6c; --yellow: #ffd166;
+  --red: #ff6b78; --yellow: #f5a93c; --gold: #ffd166;
+  --ink: #04140a; --danger: #c9303f;
+  --f-sans: "Noto Sans JP", -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, "Segoe UI", sans-serif;
+  --f-head: var(--f-sans);
+  --f-title: "Noto Serif JP", "Hiragino Mincho ProN", "Yu Mincho", YuMincho, "MS PMincho", serif;
+  --r-btn: 10px; /* ボタンと入力欄の角の丸さ(面=カードや表は角なしのまま) */
+  --f-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, "Noto Sans Mono CJK JP", monospace;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
 body {
-  background: radial-gradient(900px 500px at 10% -10%, rgba(61,220,106,.17), transparent 60%),
-              radial-gradient(800px 500px at 100% 110%, rgba(159,176,166,.10), transparent 60%), var(--bg);
-  background-attachment: fixed;
+  background: var(--bg);
   color: var(--text);
-  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", "Segoe UI", sans-serif;
-  font-size: 16px; line-height: 1.65; min-height: 100vh; font-weight: 500;
+  font-family: var(--f-sans);
+  font-size: 16px; line-height: 1.75; min-height: 100vh; font-weight: 500;
+  border-top: 6px solid var(--accent);
 }
-#app { max-width: 560px; margin: 0 auto; padding: 18px 14px 80px; }
+#app { max-width: 600px; margin: 0 auto; padding: 20px 16px 96px; }
 body.gm #app { max-width: 1040px; }
-h1 { font-size: 26px; margin: 0; letter-spacing: .12em; text-shadow: 0 0 18px rgba(61,220,106,.35); }
-h2 { font-size: 18px; font-weight: 800; margin: 0 0 10px; }
-h3 { font-size: 15px; font-weight: 800; margin: 0 0 8px; color: var(--accent2); letter-spacing: .04em; }
-p { margin: 0 0 8px; }
-a { color: var(--accent2); }
-.muted { color: var(--muted); font-weight: 600; }
-.small { font-size: 13.5px; }
+h1 { font-family: var(--f-title); font-weight: 900; font-size: clamp(32px, 10vw, 44px); line-height: 1.2; margin: 0; letter-spacing: .03em; }
+body.gm h1 { font-size: clamp(26px, 7.4vw, 36px); }
+h1.t-sans { font-family: var(--f-sans); }
+h2 { font-family: var(--f-head); font-size: 19px; font-weight: 900; line-height: 1.45; letter-spacing: .03em; margin: 0 0 12px; }
+h3 { display: flex; align-items: center; gap: 12px; font-size: 13px; font-weight: 700; line-height: 1.4; margin: 0 0 10px; color: var(--accent); letter-spacing: .16em; }
+h3::after { content: ""; flex: 1; height: 1px; background: var(--line2); }
+p { margin: 0 0 10px; text-wrap: pretty; }
+h1, h2, .banner, .bonus .t { text-wrap: balance; }
+.rules li, .note { text-wrap: pretty; }
+a { color: var(--accent2); text-underline-offset: 3px; }
+.muted { color: var(--muted); font-weight: 500; }
+.small { font-size: 14px; }
 .center { text-align: center; }
-.hdr { text-align: center; padding: 10px 0 14px; }
-.hdr .eyebrow { color: var(--accent); font-size: 12px; font-weight: 700; letter-spacing: .22em; }
-.hdr .sub { color: var(--muted); font-size: 14px; font-weight: 600; margin-top: 6px; }
-.hdr .plate { height: 2px; margin: 12px auto 0; width: 120px; background: linear-gradient(90deg, transparent, var(--metal), transparent); }
-.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
-.card.hl { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(61,220,106,.22) inset; }
-.card.ok { border-color: var(--accent); }
-.card.warn { border-color: var(--yellow); }
-.card.bad { border-color: var(--red); }
-.banner { border-radius: 14px; padding: 12px 14px; margin-bottom: 14px; background: var(--card2); border: 1px solid var(--line); text-align: center; }
-.banner.on { border-color: var(--accent); background: linear-gradient(135deg, rgba(61,220,106,.16), rgba(159,176,166,.08)); }
+
+/* ---- 共通のフォーカス(キーボードで操作したとき、どこにいるかが見える) ---- */
+a:focus-visible, button:focus-visible, summary:focus-visible, [data-act]:focus-visible,
+input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 3px solid var(--accent2); outline-offset: 3px;
+}
+
+/* ---- ヘッダー: 布告の表題 ---- */
+.hdr { text-align: left; padding: 14px 0 18px; }
+.hdr .eyebrow { color: var(--accent); font: 600 12px/1 var(--f-mono); letter-spacing: .26em; margin-bottom: 12px; }
+.hdr .sub { color: var(--muted); font: 500 15px/1.4 var(--f-mono); letter-spacing: .04em; margin-top: 12px; }
+.hdr .plate { height: 7px; margin: 18px 0 0; width: auto; background: none; border-top: 4px solid var(--accent); border-bottom: 1px solid var(--accent); }
+
+/* ---- 面(カード): 角なし・上に太い罫線。色付きの縁取りで飾らない ---- */
+.card { background: var(--card); border: 1px solid var(--line); border-top: 3px solid var(--line2); border-radius: 0; padding: 18px 16px 16px; margin-bottom: 16px; }
+.card.hl { border-top-color: var(--accent); }
+.card.ok { border-top-color: var(--accent); background: var(--card2); }
+.card.warn { border-top-color: var(--yellow); }
+.card.bad { border-top-color: var(--red); }
+.banner { text-align: left; padding: 14px 16px; margin-bottom: 16px; background: var(--card); border: 1px solid var(--line); border-left: 6px solid var(--line2); border-radius: 0; font-weight: 700; }
+.banner.on { border-left-color: var(--accent); }
 .banner b { color: var(--accent2); }
-.tabs { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
-.tab { flex: 1; min-width: 80px; text-align: center; padding: 10px 8px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg2); color: var(--muted); font-weight: 700; cursor: pointer; font-size: 14px; }
-.tab.on { background: var(--accent); border-color: var(--accent); color: #04140a; }
-label { display: block; font-size: 14px; font-weight: 700; color: var(--muted); margin: 12px 0 4px; }
+
+/* ---- タブ: 下線で選ぶ(ボタンの塊にしない) ---- */
+.tabs { display: flex; gap: 0; margin-bottom: 18px; flex-wrap: nowrap; border-bottom: 1px solid var(--line2); }
+.tab { flex: 1; min-width: 0; min-height: 48px; text-align: center; padding: 10px 6px 9px; margin: 0 0 -1px; border: 0; border-bottom: 4px solid transparent; border-radius: 0; background: none; color: var(--muted); font: 700 15px/1.3 var(--f-sans); cursor: pointer; letter-spacing: .04em; white-space: nowrap; }
+.tab:hover { color: var(--text); }
+.tab.on { color: var(--text); border-bottom-color: var(--accent); background: var(--card); }
+
+/* ---- 入力 ---- */
+label { display: block; font-size: 14px; font-weight: 700; color: var(--text); margin: 16px 0 6px; letter-spacing: .02em; }
 input, select, textarea {
-  width: 100%; padding: 11px 12px; font-size: 16px; font-weight: 600; color: var(--text); background: var(--bg2);
-  border: 1px solid var(--line); border-radius: 10px; font-family: inherit;
+  width: 100%; min-height: 48px; padding: 10px 12px; font-size: 16px; font-weight: 500; line-height: 1.5; color: var(--text); background: var(--bg2);
+  border: 2px solid var(--line2); border-radius: var(--r-btn); font-family: inherit;
 }
+input::placeholder, textarea::placeholder { color: #93a89a; opacity: 1; }
 textarea { min-height: 120px; resize: vertical; }
-input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+
+/* ---- ボタン ---- */
 .btn {
-  display: inline-block; min-height: 44px; padding: 10px 18px; border: 0; border-radius: 12px; cursor: pointer;
-  background: var(--accent); color: #04140a; font-weight: 800; font-size: 15px; font-family: inherit; text-align: center;
+  display: inline-block; min-height: 48px; padding: 10px 20px; border: 2px solid var(--accent); border-radius: var(--r-btn); cursor: pointer;
+  background: var(--accent); color: var(--ink); font-weight: 700; font-size: 16px; line-height: 1.4; font-family: inherit; text-align: center; letter-spacing: .06em;
 }
-.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn:hover { background: var(--accent2); border-color: var(--accent2); }
+.btn:disabled { opacity: 1; background: transparent; border-color: var(--line); color: #8da294; cursor: not-allowed; }
 .btn.block { display: block; width: 100%; }
-.btn.big { min-height: 54px; font-size: 17px; }
-.btn.ghost { background: transparent; border: 1px solid var(--line); color: var(--text); font-weight: 700; }
-.btn.metal { background: var(--metal); color: #0a120d; }
-.btn.red { background: var(--red); color: #fff; }
-.btn.sm { min-height: 34px; padding: 5px 12px; font-size: 13px; border-radius: 9px; }
-.row { display: flex; gap: 8px; align-items: stretch; flex-wrap: wrap; }
+.btn.big { min-height: 56px; font-size: 17px; }
+.btn.ghost { background: transparent; border: 2px solid var(--line2); color: var(--text); font-weight: 700; }
+.btn.ghost:hover { border-color: var(--accent); background: transparent; }
+.btn.ghost:disabled { border-color: var(--line); color: #8da294; }
+.btn.metal { background: var(--metal); border-color: var(--metal); color: var(--ink); }
+.btn.red { background: var(--danger); border-color: var(--danger); color: #fff; }
+.btn.red:hover { background: #a82232; border-color: #a82232; }
+.btn.sm { min-height: 36px; padding: 4px 12px; font-size: 14px; border-width: 1px; letter-spacing: .02em; border-radius: 8px; }
+body:not(.gm) .btn.sm { min-height: 44px; padding: 6px 16px; border-width: 2px; }
+a.btn { text-decoration: none; }
+.row { display: flex; gap: 10px; align-items: stretch; flex-wrap: wrap; }
 .row > input { flex: 1; min-width: 120px; }
 .row > select { flex: 1; min-width: 100px; }
-.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.row > .chip { align-self: center; }
+.gold { color: var(--gold); }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.chip { display: inline-block; padding: 3px 10px; border-radius: 999px; background: var(--card2); border: 1px solid var(--line); font-size: 13px; font-weight: 700; color: var(--text); }
-.chip.on { background: var(--accent); border-color: var(--accent); color: #04140a; font-weight: 700; }
+
+/* ---- ラベル札(状態) ---- */
+.chip { display: inline-block; padding: 1px 9px; border-radius: 0; background: transparent; border: 1px solid var(--line2); font-size: 13px; font-weight: 700; line-height: 1.6; color: var(--text); letter-spacing: .03em; }
+.chip.on { background: var(--accent); border-color: var(--accent); color: var(--ink); }
 .chip.g { border-color: var(--accent); color: var(--accent2); }
 .chip.r { border-color: var(--red); color: var(--red); }
 .chip.y { border-color: var(--yellow); color: var(--yellow); }
 .chip.m { border-color: var(--metal); color: var(--metal); }
 .chip:empty { display: none; }
-.timer { font-variant-numeric: tabular-nums; font-weight: 800; }
-.note { color: var(--muted); font-size: 13.5px; font-weight: 600; }
-.count { text-align: center; }
-.count .num { font-size: 48px; line-height: 1.1; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; text-shadow: 0 0 22px rgba(61,220,106,.35); }
-.count .lbl { color: var(--muted); font-size: 14px; font-weight: 700; letter-spacing: .06em; }
-.bonus { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); text-align: left; }
-.bonus .t { font-weight: 700; margin-bottom: 8px; }
-.bar { height: 10px; border-radius: 999px; background: var(--bg2); border: 1px solid var(--line); overflow: hidden; }
-.bar > i { display: block; height: 100%; background: linear-gradient(90deg, #1fa84a, #3ddc6a); }
-.bonus .s { display: flex; justify-content: space-between; margin-top: 6px; font-size: 14px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+.timer { font-variant-numeric: tabular-nums; font-weight: 700; }
+.note { color: var(--muted); font-size: 14px; font-weight: 500; line-height: 1.7; }
+
+/* ---- エントリー人数 ---- */
+.count { display: grid; grid-template-columns: auto 1fr; column-gap: 16px; align-items: end; text-align: left; }
+.count .num { font: 600 clamp(60px, 19vw, 76px)/1 var(--f-mono); color: var(--accent); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.count .lbl { color: var(--text); font-size: 16px; font-weight: 700; letter-spacing: .06em; padding-bottom: 8px; }
+.bonus { grid-column: 1 / -1; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); text-align: left; }
+.bonus .t { font-weight: 700; margin-bottom: 10px; }
+.bar { position: relative; height: 14px; border-radius: 0; background: var(--bg2); border: 1px solid var(--line2); overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--accent); }
+.bar::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0, transparent calc(10% - 2px), var(--bg2) calc(10% - 2px), var(--bg2) 10%); }
+.bonus .s { display: flex; justify-content: space-between; margin-top: 8px; font-size: 15px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
 .bonus.done .t { color: var(--accent2); }
-table { width: 100%; border-collapse: collapse; font-size: 15px; font-weight: 600; }
-th, td { padding: 7px 6px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: middle; }
-th { color: var(--muted); font-weight: 700; font-size: 13px; }
+
+/* ---- 表(スコアボード): 細い罫線・数字は等幅で右そろえ ---- */
+table { width: 100%; border-collapse: collapse; font-size: 15px; font-weight: 500; }
+th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: middle; }
+th { color: var(--muted); font-weight: 700; font-size: 13px; letter-spacing: .08em; border-bottom: 2px solid var(--line2); }
 td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
-tr.off td { opacity: .5; }
+td.n { font-family: var(--f-mono); font-weight: 600; letter-spacing: 0; }
+td.rk { font-family: var(--f-mono); font-weight: 600; width: 3em; }
+tr.off td { opacity: .55; }
 .tbl th, .tbl td { white-space: nowrap; } /* 狭い画面では表ごと横にスクロールさせ、文字が1字ずつ折れないようにする */
-.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 12px; }
-.stat { background: var(--card2); border-radius: 12px; padding: 10px; text-align: center; border: 1px solid var(--line); }
-.stat b { display: block; font-size: 22px; color: var(--accent); }
-.stat span { font-size: 13px; font-weight: 700; color: var(--muted); }
-.alert { padding: 9px 12px; border-radius: 10px; margin-bottom: 8px; font-size: 14px; border: 1px solid; }
-.alert.red { border-color: var(--red); background: rgba(255,93,108,.12); }
-.alert.orange { border-color: var(--yellow); background: rgba(255,209,102,.1); }
-.alert.info { border-color: var(--line); background: var(--card2); }
-textarea.code-in { min-height: 84px; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 14px; word-break: break-all; }
-details { margin-bottom: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
-summary { cursor: pointer; font-weight: 700; color: var(--accent2); }
-.rules { margin: 4px 0 0; padding-left: 20px; }
-.rules li { margin-bottom: 8px; font-weight: 600; }
-.prize { display: flex; align-items: baseline; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); font-weight: 700; }
-.prize .pl { color: var(--accent2); font-weight: 800; min-width: 4.5em; }
-.prize .arrow { color: var(--metal); }
-.prize .pv { flex: 1; min-width: 0; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.stat { background: var(--card2); border-radius: 0; padding: 12px; text-align: left; border: 1px solid var(--line); border-top: 3px solid var(--line2); }
+.stat b { display: block; font: 600 24px/1.3 var(--f-mono); color: var(--accent); font-variant-numeric: tabular-nums; }
+.stat span { font-size: 13px; font-weight: 500; color: var(--muted); }
+.alert { padding: 10px 12px; border-radius: 0; margin-bottom: 8px; font-size: 14px; border: 1px solid; border-left-width: 6px; }
+.alert.red { border-color: var(--red); background: rgba(255,107,120,.10); }
+.alert.orange { border-color: var(--yellow); background: rgba(245,169,60,.10); }
+.alert.info { border-color: var(--line2); background: var(--card2); }
+textarea.code-in { min-height: 88px; font-family: var(--f-mono); font-size: 14px; word-break: break-all; }
+details { margin-bottom: 16px; background: var(--card); border: 1px solid var(--line); border-left: 6px solid var(--line2); border-radius: 0; padding: 0 16px 4px; }
+details[open] { padding-bottom: 14px; }
+summary { cursor: pointer; font-weight: 700; color: var(--text); padding: 12px 0; min-height: 48px; }
+summary::marker { color: var(--accent); }
+
+/* ---- ルール: 条文(第一条、第二条…) ---- */
+/* ルールの番号は ① ② ③ …(20番まで。それを超えたら ふつうの数字) */
+@counter-style circled { system: fixed; symbols: "\2460" "\2461" "\2462" "\2463" "\2464" "\2465" "\2466" "\2467" "\2468" "\2469" "\246A" "\246B" "\246C" "\246D" "\246E" "\246F" "\2470" "\2471" "\2472" "\2473"; suffix: ""; fallback: decimal; }
+.rules { margin: 0; padding: 0; list-style: none; counter-reset: art; }
+.rules li { counter-increment: art; display: grid; grid-template-columns: 1.7em 1fr; column-gap: 10px; padding: 14px 0; border-top: 1px solid var(--line); font-weight: 500; }
+.rules li:first-child { border-top: 2px solid var(--line2); }
+.rules li::before { content: counter(art, circled); font-family: var(--f-sans); font-weight: 700; font-size: 1.15em; line-height: 1.5; color: var(--accent); white-space: nowrap; }
+
+/* ---- 賞品: 金はここだけ ---- */
+.prize { display: flex; align-items: baseline; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); font-weight: 700; }
+.prize .pl { color: var(--text); font-family: var(--f-head); font-weight: 900; min-width: 4.8em; letter-spacing: .06em; }
+.prize .arrow { color: var(--muted); }
+.prize .pv { flex: 1; min-width: 0; color: var(--gold); font-size: 17px; }
 .prize.lot { display: block; border-bottom: 0; padding-bottom: 0; }
-.lotlist { list-style: none; margin: 6px 0 0; padding: 0; }
-.lotlist li { display: flex; gap: 6px; padding: 5px 0 5px 2px; font-weight: 700; font-size: 15px; }
-.lotlist .no { color: var(--accent); font-weight: 800; flex: none; }
-.lotlist .tx { min-width: 0; }
-#toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 50; max-width: 92vw; }
-#toast .t { background: #12241a; border: 1px solid var(--metal); color: var(--text); padding: 11px 16px; border-radius: 12px; margin-top: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.5); font-weight: 600; }
-#toast .t.err { border-color: var(--red); background: #33141a; }
-#toast .t.good { border-color: var(--accent); background: #0f2a18; }
-#modal { position: fixed; inset: 0; background: rgba(2,5,3,.76); z-index: 40; display: none; align-items: center; justify-content: center; padding: 16px; }
+.prize.lot .pl { color: var(--text); }
+.lotlist { list-style: none; margin: 8px 0 0; padding: 0; }
+.lotlist li { display: flex; gap: 10px; padding: 8px 0; font-weight: 700; font-size: 16px; border-top: 1px solid var(--line); }
+.lotlist .no { color: var(--gold); font-weight: 700; flex: none; }
+.lotlist .tx { min-width: 0; color: var(--gold); }
+
+/* ---- 通知とダイアログ ---- */
+#toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 50; width: min(92vw, 520px); }
+#toast .t { background: var(--card2); border: 1px solid var(--line2); border-left: 6px solid var(--metal); color: var(--text); padding: 12px 16px; border-radius: 0; margin-top: 8px; font-weight: 700; box-shadow: 0 6px 0 rgba(0,0,0,.35); }
+#toast .t.err { border-color: var(--red); border-left-color: var(--red); background: #2a1519; }
+#toast .t.good { border-color: var(--accent); border-left-color: var(--accent); background: #112a1a; }
+#modal { position: fixed; inset: 0; background: rgba(3,6,4,.82); z-index: 40; display: none; align-items: center; justify-content: center; padding: 16px; }
 #modal.on { display: flex; }
-#modal .box { background: var(--card); border: 1px solid var(--metal); border-radius: 16px; padding: 18px; width: 100%; max-width: 560px; max-height: 92vh; overflow: auto; }
-.spin { display: inline-block; width: 16px; height: 16px; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: sp 0.8s linear infinite; vertical-align: -3px; margin-right: 6px; }
+#modal .box { background: var(--card); border: 1px solid var(--line2); border-top: 4px solid var(--accent); border-radius: 0; padding: 20px 18px; width: 100%; max-width: 560px; max-height: 92vh; overflow: auto; }
+.spin { display: inline-block; width: 16px; height: 16px; border: 2px solid var(--line2); border-top-color: var(--accent); border-radius: 50%; animation: sp 0.8s linear infinite; vertical-align: -3px; margin-right: 6px; }
 @keyframes sp { to { transform: rotate(360deg); } }
-.names { max-height: 300px; overflow: auto; display: grid; gap: 6px; margin: 10px 0; }
-.name { text-align: left; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg2); color: var(--text); font-size: 16px; font-weight: 700; cursor: pointer; font-family: inherit; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.name.sel { border-color: var(--accent); background: rgba(61,220,106,.16); }
-.opp { text-align: center; padding: 6px 0 2px; }
-.opp .vs { color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .2em; }
-.opp .nm { font-size: 24px; font-weight: 800; word-break: break-all; }
-.code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 30px; font-weight: 800; letter-spacing: .08em; text-align: center; padding: 12px; border-radius: 12px; background: #07140b; border: 1px dashed var(--accent); margin: 6px 0; word-break: break-all; }
-.sect { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 12px; }
-tr.me td { background: rgba(61,220,106,.14); font-weight: 800; }
-tr.tied td { background: rgba(255,209,102,.08); }
-tr.bad td { background: rgba(255,93,108,.12); }
+@media (prefers-reduced-motion: reduce) { .spin { animation-duration: 3s; } }
+
+/* ---- ログインの名前一覧 ---- */
+.names { max-height: 320px; overflow: auto; display: grid; gap: 8px; margin: 12px 0; }
+.name { text-align: left; min-height: 48px; padding: 10px 12px; border-radius: var(--r-btn); border: 2px solid var(--line2); background: var(--bg2); color: var(--text); font-size: 16px; font-weight: 700; cursor: pointer; font-family: inherit; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.name:hover { border-color: var(--accent); }
+.name.sel { border-color: var(--accent); background: var(--card2); box-shadow: inset 8px 0 0 var(--accent); padding-left: 20px; }
+
+/* ---- 試合カード(スコアボード) ---- */
+.opp { text-align: left; padding: 14px 0 6px; margin-top: 12px; border-top: 1px solid var(--line); }
+.opp .vs { color: var(--muted); font: 600 12px/1 var(--f-mono); letter-spacing: .32em; margin-bottom: 6px; }
+.opp .nm { font-size: 28px; font-weight: 700; line-height: 1.35; word-break: break-all; }
+.code { font-family: var(--f-mono); font-size: 32px; font-weight: 600; letter-spacing: .1em; text-align: center; padding: 14px 12px; border-radius: 0; background: var(--bg2); border: 2px solid var(--accent); margin: 8px 0; word-break: break-all; font-variant-numeric: tabular-nums; }
+.sect { border-top: 0; margin-top: 22px; padding-top: 0; }
+.rtitle { font-family: var(--f-head); font-size: 34px; font-weight: 900; line-height: 1.3; letter-spacing: .08em; }
+tr.me td { background: rgba(61,220,106,.12); font-weight: 700; }
+tr.me td:first-child { box-shadow: inset 6px 0 0 var(--accent); }
+tr.tied td { background: rgba(245,169,60,.10); }
+tr.bad td { background: rgba(255,107,120,.12); }
 .pos { color: var(--accent2); }
 .neg { color: var(--red); }
-.cubes { display: flex; gap: 10px; align-items: flex-end; }
+.cubes { display: flex; gap: 12px; align-items: flex-end; }
 .cubes > div { flex: 1; min-width: 0; }
-.preview { text-align: center; min-height: 26px; margin: 8px 0; font-weight: 700; }
-.gmgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; }
-.mcard { background: var(--card2); border: 1px solid var(--line); border-radius: 14px; padding: 12px; min-width: 0; }
-.mcard.done { border-color: var(--accent); background: rgba(61,220,106,.13); }
-.mcard.done.void { border-color: var(--metal); background: rgba(159,176,166,.10); }
-.mcard .vsl { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 800; font-size: 16px; }
+.preview { text-align: center; min-height: 28px; margin: 10px 0; font-weight: 700; }
+.gmgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr)); gap: 14px; }
+.mcard { background: var(--card2); border: 1px solid var(--line); border-top: 3px solid var(--line2); border-radius: 0; padding: 14px; min-width: 0; }
+.mcard.done { border-top-color: var(--accent); background: #15301f; }
+.mcard.done.void { border-top-color: var(--metal); background: var(--card2); }
+.mcard .vsl { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 700; font-size: 16px; }
 .mcard .vsl span { word-break: break-all; }
-.btns { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
-.seg { display: flex; gap: 6px; flex-wrap: wrap; }
-.seg button { flex: 1; min-width: 54px; min-height: 48px; padding: 6px 4px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg2); color: var(--text); font-size: 15px; font-weight: 800; font-family: inherit; cursor: pointer; line-height: 1.3; }
-.seg button small { display: block; font-size: 11.5px; font-weight: 700; color: var(--muted); }
-.seg button.on { background: var(--accent); border-color: var(--accent); color: #04140a; }
-.seg button.on small { color: #04140a; }
-tr.sent td { background: rgba(61,220,106,.13); }
+.btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.seg { display: flex; gap: 8px; flex-wrap: wrap; }
+.seg button { flex: 1; min-width: 56px; min-height: 52px; padding: 6px 4px; border-radius: var(--r-btn); border: 2px solid var(--line2); background: var(--bg2); color: var(--text); font-size: 15px; font-weight: 700; font-family: inherit; cursor: pointer; line-height: 1.3; }
+.seg button:hover { border-color: var(--accent); }
+.seg button small { display: block; font-size: 12px; font-weight: 500; color: var(--muted); }
+.seg button.on { background: var(--accent); border-color: var(--accent); color: var(--ink); box-shadow: inset 0 -6px 0 var(--ink); }
+.seg button.on small { color: var(--ink); }
+tr.sent td { background: rgba(61,220,106,.10); }
 tr.sent td, tr.sent td * { color: var(--muted); }
 tr.won td { background: rgba(255,209,102,.10); }
 .ck { padding: 4px 0; font-weight: 700; }
 .ck.ok { color: var(--accent2); }
 .ck.ng { color: var(--yellow); }
-.gift { border: 2px solid #ffd166; background: rgba(255,209,102,.10); padding: 14px; margin: 12px 0; border-radius: 12px; }
-.gift .gl { color: #ffd166; font-weight: 800; font-size: 13px; letter-spacing: .08em; margin-bottom: 6px; }
-.gift .gt { font-size: 18px; font-weight: 800; line-height: 1.6; }
-.lotnow { text-align: center; font-size: 19px; padding: 14px 12px; border-radius: 12px; border: 1px solid var(--accent); background: rgba(61,220,106,.14); margin: 10px 0; font-weight: 800; }
-.tab .bd { display: inline-block; min-width: 18px; padding: 0 5px; margin-left: 4px; border-radius: 999px; background: var(--red); color: #fff; font-size: 12px; line-height: 18px; }
-@media (max-width: 480px) { .grid2 { grid-template-columns: 1fr; } .tab { min-width: 0; padding: 10px 2px; font-size: 13px; white-space: nowrap; } }
+.lotnow { text-align: center; font-size: 19px; padding: 16px 12px; border-radius: 0; border: 2px solid var(--gold); background: rgba(255,209,102,.08); margin: 12px 0; font-weight: 700; }
+.tab .bd { display: inline-block; min-width: 20px; padding: 0 6px; margin-left: 4px; border-radius: 0; background: var(--danger); color: #fff; font: 600 12px/20px var(--f-mono); }
+@media (max-width: 480px) {
+  .grid2 { grid-template-columns: 1fr; }
+  .tab { padding: 10px 1px 9px; font-size: 12.5px; letter-spacing: 0; }
+  body.gm .tabs { column-gap: 2px; }
+  #app { padding-left: 14px; padding-right: 14px; }
+}
+
+/* ---- アンケートのギフト案内(賞品と同じ金色の枠。いちばん目立たせる) ---- */
+.gift { border: 2px solid var(--gold); border-top-width: 6px; background: rgba(255,209,102,.08); padding: 14px 16px 16px; margin: 14px 0 12px; border-radius: 0; }
+.gift .gl { color: var(--gold); font: 600 12px/1 var(--f-mono); letter-spacing: .24em; margin-bottom: 10px; }
+.gift .gt { font-size: 19px; font-weight: 700; line-height: 1.6; color: var(--text); text-wrap: balance; }
 </style>
 </head>
 <body>
 <div id="app"><div class="card center"><span class="spin"></span>読み込み中…</div></div>
-<div id="toast"></div>
-<div id="modal"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="modal" role="dialog" aria-modal="true" aria-label="確認・入力"></div>
 <script src="config.js"></script>
 <script>
 var BOOT = (function () {
@@ -444,9 +533,9 @@ var BOOT = (function () {
     var tab = S.tab || (ph === 'checkin' || ph === 'live' ? 'login' : 'entry');
     if (tab === 'login' && !canLogin) tab = 'entry';
     var html = headerHtml() + bannerHtml(ph) + resultsHtml() + countHtml(ph);
-    html += '<div class="tabs">' + (canLogin ? '<div class="tab' + (tab === 'login' ? ' on' : '') + '" data-act="tab" data-id="login">ログイン</div>' : '') +
-      '<div class="tab' + (tab === 'entry' ? ' on' : '') + '" data-act="tab" data-id="entry">エントリー</div>' +
-      '<div class="tab' + (tab === 'rules' ? ' on' : '') + '" data-act="tab" data-id="rules">ルール</div></div>';
+    html += '<div class="tabs">' + (canLogin ? '<button type="button" class="tab' + (tab === 'login' ? ' on' : '') + '" data-act="tab" data-id="login">ログイン</button>' : '') +
+      '<button type="button" class="tab' + (tab === 'entry' ? ' on' : '') + '" data-act="tab" data-id="entry">エントリー</button>' +
+      '<button type="button" class="tab' + (tab === 'rules' ? ' on' : '') + '" data-act="tab" data-id="rules">ルール</button></div>';
     html += tab === 'rules' ? rulesTab() : (tab === 'login' ? loginTab(ph) : entryTab(ph));
     if (S.pub.discordUrl) html += '<a class="btn ghost block" href="' + h(S.pub.discordUrl) + '" rel="noopener">Discord のフリーチャットを開く</a>';
     return html;
@@ -631,7 +720,7 @@ var BOOT = (function () {
         title = (isSub && mt.subChoice === 'fixed') ? '固定で勝ち' : (mt.won === true ? '勝ち' : (mt.won === false ? '負け' : '引き分け'));
         detail = '残りキューブ ' + r.mine + ' - ' + r.theirs + ' <b class="' + sgnCls(d) + '">(' + sgn(d) + ')</b>';
       }
-      html += '<div class="card ' + (mt.won ? 'ok' : '') + '" style="margin:0"><div class="center"><div style="font-size:26px;font-weight:800">' + title + '</div><div>' + detail + '</div></div></div>';
+      html += '<div class="card ' + (mt.won ? 'ok' : '') + '" style="margin:0"><div class="center"><div class="rtitle">' + title + '</div><div>' + detail + '</div></div></div>';
       html += afterResultNote(v, mt);
     } else if (st === 'void') {
       html += '<p class="muted">この試合は無効になりました(得点なし)。運営の案内をお待ちください。</p>';
@@ -677,7 +766,7 @@ var BOOT = (function () {
     html += '<div class="card ok center"><h2>' + title + '</h2>';
     if (m) html += '<p style="font-size:20px"><b>' + m.rank + '位</b> ' + m.wins + '勝' + m.losses + '敗 / キューブ差 ' + sgn(m.score) + '</p>';
     html += '<p class="muted small">優勝 <b>' + h(pd.champion) + '</b>' + (pd.runnerUp ? ' / 準優勝 <b>' + h(pd.runnerUp) + '</b>' : '') + '</p>';
-    if (v.prize) html += '<p>賞品:<b>' + h(v.prize) + '</b><br><span class="note">運営から DM で連絡します。</span></p>';
+    if (v.prize) html += '<p>賞品:<b class="gold">' + h(v.prize) + '</b><br><span class="note">運営から DM で連絡します。</span></p>';
     html += '<p class="note">このあと運営から案内があります。Discord を見ていてください。</p></div>';
     return html;
   }
@@ -709,7 +798,7 @@ var BOOT = (function () {
     var html = '';
     if (mine.length) {
       html += '<div class="card ok center"><h2>参加賞に当選しました!</h2>' +
-        mine.map(function (w) { return '<p style="font-size:19px"><b>' + h(w.prize) + '</b></p>'; }).join('') +
+        mine.map(function (w) { return '<p style="font-size:19px"><b class="gold">' + h(w.prize) + '</b></p>'; }).join('') +
         '<p class="note">エントリーのときの連絡先(Discord / X)に、運営から DM で連絡します。</p></div>';
     }
     html += '<div class="card"><h2>参加賞の抽選</h2>';
@@ -758,11 +847,11 @@ var BOOT = (function () {
     if (!s.top.length || !played) return html + '<p class="muted">まだ結果がありません。1回戦の結果が出ると、ここに順位が出ます。</p></div>';
     html += '<div style="overflow-x:auto"><table><tr><th>順位</th><th>名前</th><th class="n">勝-敗</th><th class="n">キューブ差</th></tr>';
     s.top.forEach(function (r) {
-      html += '<tr class="' + (r.isMe ? 'me' : '') + '"><td>' + r.rank + '</td><td>' + h(r.name) + '</td><td class="n">' + r.wins + '-' + r.losses + '</td><td class="n ' + sgnCls(r.score) + '">' + sgn(r.score) + '</td></tr>';
+      html += '<tr class="' + (r.isMe ? 'me' : '') + '"><td class="rk">' + r.rank + '</td><td>' + h(r.name) + '</td><td class="n">' + r.wins + '-' + r.losses + '</td><td class="n ' + sgnCls(r.score) + '">' + sgn(r.score) + '</td></tr>';
     });
     var inTop = s.top.some(function (r) { return r.isMe; });
     if (s.me && !inTop) {
-      html += '<tr><td colspan="4" class="muted small center">…</td></tr><tr class="me"><td>' + s.me.rank + '</td><td>あなた</td><td class="n">' + s.me.wins + '-' + s.me.losses + '</td><td class="n ' + sgnCls(s.me.score) + '">' + sgn(s.me.score) + '</td></tr>';
+      html += '<tr><td colspan="4" class="muted small center">…</td></tr><tr class="me"><td class="rk">' + s.me.rank + '</td><td>あなた</td><td class="n">' + s.me.wins + '-' + s.me.losses + '</td><td class="n ' + sgnCls(s.me.score) + '">' + sgn(s.me.score) + '</td></tr>';
     }
     html += '</table></div><p class="note" style="margin-top:8px">順位は「勝ち数 → キューブ差の合計」の順です。</p>';
     if (s.withdrawn) html += '<p class="note">あなたは離脱になっているため、順位表には載りません。</p>';
@@ -840,7 +929,7 @@ var BOOT = (function () {
   // GM画面
   // ============================================================
   function renderGmLogin() {
-    return '<div class="hdr"><div class="eyebrow">GAME MASTER</div><h1>GM画面</h1></div><div class="card"><form data-form="gmlogin">' +
+    return '<div class="hdr"><div class="eyebrow">GAME MASTER</div><h1 class="t-sans">GM画面</h1></div><div class="card"><form data-form="gmlogin">' +
       '<label>合言葉</label>' + inp('g_pass', { type: 'password', max: 40 }) +
       '<div style="margin-top:14px"><button class="btn big block" type="submit"' + dis() + '>入る</button></div></form>' +
       '<p class="note" style="margin-top:10px">合言葉は、スプレッドシートの「設定」シートの gmPass に自分で入力したものです。</p></div>';
@@ -1306,7 +1395,7 @@ var BOOT = (function () {
     var gtab = S.gmTab || ((ph0 === 'checkin' || ph0 === 'live' || ph0 === 'closed') ? 'run' : 'players');
     var tabs = [['run', '進行' + (g.alerts.length ? '<span class="bd">' + g.alerts.length + '</span>' : '')], ['matches', '全試合'], ['prizes', '賞品・送付'], ['players', 'エントリー'], ['settings', '設定']];
     var html = '<div class="hdr"><div class="eyebrow">GAME MASTER</div><h1>' + h(g.config.title) + ' — GM</h1><div class="sub">' + mdw(g.times.start) + ' ' + hm(g.times.start) + ' 開始</div></div>';
-    html += '<div class="tabs">' + tabs.map(function (t) { return '<div class="tab' + (gtab === t[0] ? ' on' : '') + '" data-act="gmtab" data-id="' + t[0] + '">' + t[1] + '</div>'; }).join('') + '</div>';
+    html += '<div class="tabs">' + tabs.map(function (t) { return '<button type="button" class="tab' + (gtab === t[0] ? ' on' : '') + '" data-act="gmtab" data-id="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
     html += gtab === 'settings' ? gmSettingsTab(g) : (gtab === 'run' ? gmRunTab(g) : (gtab === 'matches' ? gmMatchesTab(g) : (gtab === 'prizes' ? gmPrizesTab(g) : gmPlayersTab(g))));
     html += '<div class="center" style="margin-top:14px"><button class="btn ghost sm" data-act="gmlogout">GMをログアウト</button></div>';
     return html;
