@@ -254,6 +254,14 @@ tr.won td { background: rgba(255,209,102,.10); }
 .gift { border: 2px solid var(--gold); border-top-width: 6px; background: rgba(255,209,102,.08); padding: 14px 16px 16px; margin: 14px 0 12px; border-radius: 0; }
 .gift .gl { color: var(--gold); font: 600 12px/1 var(--f-mono); letter-spacing: .24em; margin-bottom: 10px; }
 .gift .gt { font-size: 19px; font-weight: 700; line-height: 1.6; color: var(--text); text-wrap: balance; }
+
+/* ---- 日本語の折り返し: 単語の途中で切らない ----
+   切れ目は index.html の phraseWrap() が <wbr> で入れる。ここでは「切れ目以外では折り返さない」にする */
+#app, #modal { word-break: keep-all; overflow-wrap: break-word; }
+.timer, .chip, th, .tab, .nw { white-space: nowrap; }
+.seg button small { white-space: nowrap; font-size: 11px; letter-spacing: 0; }
+.gift .gt { white-space: pre-line; }
+button, .btn { text-wrap: balance; }
 </style>
 </head>
 <body>
@@ -397,6 +405,41 @@ var BOOT = (function () {
   // ============================================================
   // 描画の共通部分
   // ============================================================
+  // 日本語の折り返し: 単語(「シーズンパス」「キューブ」など)の途中で切れないように、単語の切れ目に <wbr> を入れる。
+  // CSS は word-break: keep-all(切れ目以外では折り返さない)。ブラウザに日本語の単語分割がないときや、失敗したときは何もしない。
+  var SEG = null;
+  try { SEG = (typeof Intl !== 'undefined' && Intl.Segmenter) ? new Intl.Segmenter('ja', { granularity: 'word' }) : null; } catch (e) { SEG = null; }
+  var NO_LINE_START = /^[ーぁぃぅぇぉっゃゅょゎゕゖァィゥェォッャュョヮヵヶ々ゝゞヽヾ、。，．・：；？！)）」』】〕］｝〉》”’%…]/;
+  // 動詞のあとにつく「ます」「です」「ください」などの手前では、切らない(行の頭に「ます」だけが来るのを防ぐ)
+  var NO_BREAK_BEFORE = /^(ます|ました|ません|ませ|まし|です|でした|でしょ|ください|ない|いる|いま|ある|する|して|した|され|たい|れる|られ|ている|ていま|できる|できま)$/;
+  function phraseWrap(root) {
+    if (!SEG || !root) return;
+    try {
+      var list = [];
+      var tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+      while (tw.nextNode()) {
+        var tn = tw.currentNode, par = tn.parentNode;
+        if (!tn.nodeValue || tn.nodeValue.length < 3 || !/[぀-ヿ一-鿿]/.test(tn.nodeValue)) continue;
+        if (par && par.closest && par.closest('textarea,option,select,script,style,[data-cd]')) continue;
+        // 「折り返さない」と決めてある部品(nowrap)には、切れ目を入れない(<wbr> は nowrap でも切れてしまうため)
+        if (par && /nowrap|pre$/.test(window.getComputedStyle(par).whiteSpace)) continue;
+        list.push(tn);
+      }
+      list.forEach(function (tn) {
+        var segs = Array.from(SEG.segment(tn.nodeValue)), parts = [], cur = '';
+        for (var i = 0; i < segs.length; i++) {
+          if (cur && segs[i].isWordLike && segs[i - 1].isWordLike && !NO_LINE_START.test(segs[i].segment) && !NO_BREAK_BEFORE.test(segs[i].segment) && !/^[0-9０-９]+$/.test(segs[i - 1].segment)) { parts.push(cur); cur = ''; }
+          cur += segs[i].segment;
+        }
+        parts.push(cur);
+        if (parts.length < 2) return;
+        var frag = document.createDocumentFragment();
+        parts.forEach(function (t, i) { if (i) frag.appendChild(document.createElement('wbr')); frag.appendChild(document.createTextNode(t)); });
+        tn.parentNode.replaceChild(frag, tn);
+      });
+    } catch (e) { /* 折り返しの調整ができなくても、画面は普通に出る */ }
+  }
+
   function render() {
     var active = document.activeElement;
     var key = active && active.getAttribute ? active.getAttribute('data-draft') : null;
@@ -409,6 +452,7 @@ var BOOT = (function () {
     else html = renderLanding();
     document.body.className = S.mode === 'gm' ? 'gm' : '';
     $app.innerHTML = html;
+    phraseWrap($app);
     S.phaseShown = phaseNow();
 
     renderModal();
@@ -429,6 +473,7 @@ var BOOT = (function () {
     });
     html += '</div></div>';
     $modal.innerHTML = html;
+    phraseWrap($modal);
     $modal.className = 'on';
   }
 
@@ -806,7 +851,7 @@ var BOOT = (function () {
       html += '<p class="muted">このあと運営が抽選します。当選者は、ここに順に出ます。</p>';
     } else {
       html += '<div style="overflow-x:auto"><table><tr><th>賞品</th><th>当選者</th></tr>';
-      l.winners.forEach(function (w) { html += '<tr class="' + (w.isMe ? 'me' : '') + '"><td>' + h(w.prize) + '</td><td>' + h(w.name) + (w.isMe ? '(あなた)' : '') + '</td></tr>'; });
+      l.winners.forEach(function (w) { html += '<tr class="' + (w.isMe ? 'me' : '') + '"><td>' + h(w.prize) + '</td><td>' + h(w.name) + (w.isMe ? '<span class="nw">(あなた)</span>' : '') + '</td></tr>'; });
       html += '</table></div>';
     }
     if (l.done < l.total) html += '<p class="note" style="margin-top:8px">抽選中です(' + l.done + ' / ' + l.total + ')。</p>';
@@ -863,7 +908,7 @@ var BOOT = (function () {
     var html = '<div class="card"><h2>これまでの試合</h2><div style="overflow-x:auto"><table class="tbl">';
     v.history.forEach(function (x) {
       var wl = x.status === 'void' ? '無効' : (x.won === true ? '勝ち' : (x.won === false ? '負け' : '引分'));
-      html += '<tr><td>' + (x.isDecider ? '決定戦' : x.round + '回戦') + '</td><td>' + h(x.opponent) + '</td><td>' + (x.status === 'forfeit' ? '不戦' : '') + wl + '</td>' +
+      html += '<tr><td class="nw">' + (x.isDecider ? '決定戦' : x.round + '回戦') + '</td><td>' + h(x.opponent) + '</td><td class="nw">' + (x.status === 'forfeit' ? '不戦' : '') + wl + '</td>' +
         '<td class="n">' + (x.status === 'void' || x.status === 'forfeit' ? '' : x.mine + '-' + x.theirs) + '</td><td class="n ' + sgnCls(x.diff) + '">' + sgn(x.diff) + '</td></tr>';
     });
     return html + '</table></div></div>';
