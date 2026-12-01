@@ -898,7 +898,7 @@ var BOOT = (function () {
         var left = r.endsAt - nowS();
         var isSub = mt.opponent.isSub;
         html += '<div class="card hl"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">' + (mt.isDecider ? h(mt.slotLabel) : '第' + r.n + '回戦 <span class="muted small">/ 全' + v.totalRounds + '回戦</span>') + '</h2>' +
-          (resolved || left <= 0 ? '' : cdSpan(r.endsAt, 'round', 'chip g')) + '</div>' +
+          '</div>' +
           '<div class="opp"><div class="vs">VS</div><div class="nm">' + h(mt.opponent.name) + '</div>' + (isSub && mt.opponent.name !== '代打' ? '<span class="chip m">代打</span>' : '') + '</div>';
         if (!isSub) {
           html += '<p class="note center">' + hm(r.startedAt) + ' 開始 · 相手が ' + hm(r.forfeitAt) + ' までに来ない場合は、運営が不戦勝にします</p>';
