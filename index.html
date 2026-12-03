@@ -582,7 +582,7 @@ var BOOT = (function () {
       '<button type="button" class="tab' + (tab === 'entry' ? ' on' : '') + '" data-act="tab" data-id="entry">エントリー</button>' +
       '<button type="button" class="tab' + (tab === 'rules' ? ' on' : '') + '" data-act="tab" data-id="rules">ルール</button></div>';
     html += tab === 'rules' ? rulesTab() : (tab === 'login' ? loginTab(ph) : entryTab(ph));
-    if (S.pub.discordUrl) html += '<a class="btn ghost block" href="' + h(S.pub.discordUrl) + '" rel="noopener">Discord のフリーチャットを開く</a>';
+    if (S.pub.discordUrl) html += '<a class="btn ghost block" href="' + h(S.pub.discordUrl) + '" rel="noopener">Discord の大会用チャンネルに移動する</a>';
     return html;
   }
 
@@ -926,7 +926,6 @@ var BOOT = (function () {
           html += '<div class="card hl"><h2>チェックイン</h2><p>' + hm(t.checkinClose) + ' までに押してください。押さないと1回戦に入れません。</p>' +
             (me.askSuper
               ? '<div class="sect"><h3>スーパープレミアムシーズンパスの抽選に参加しますか?</h3>' +
-                '<p class="note">パスの抽選は「いいえ」でエントリーした方への確認です。すでにプレミアムを持っている方でも、スーパープレミアムのコードを使うとスーパープレミアムになります。参加したい場合は「はい」を選んでください。</p>' +
                 '<div style="margin-bottom:14px">' + sel('ck_super', [['', '選んでください'], ['yes', 'はい(スーパーの抽選に参加する)'], ['no', 'いいえ']], '') + '</div></div>'
               : '') +
             '<button class="btn big block" data-act="checkin"' + dis() + '>チェックインする</button></div>';
@@ -970,7 +969,7 @@ var BOOT = (function () {
       html += podiumBlock(v);
     }
     html += deckBlock(v) + lotteryBlock(v) + surveyBlock(v) + standingsBlock(v) + historyBlock(v);
-    if (v.discordUrl) html += '<a class="btn ghost block" href="' + h(v.discordUrl) + '" rel="noopener" style="margin-bottom:14px">Discord のフリーチャットを開く</a>';
+    if (v.discordUrl) html += '<a class="btn ghost block" href="' + h(v.discordUrl) + '" rel="noopener" style="margin-bottom:14px">Discord の大会用チャンネルに移動する</a>';
     html += '<div class="center"><button class="btn ghost sm" data-act="refresh"' + dis() + '>画面を更新</button></div>';
     return html;
   }
