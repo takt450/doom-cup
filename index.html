@@ -924,6 +924,11 @@ var BOOT = (function () {
       if (me.status === 'entered') {
         if (v.canCheckin || ph === 'checkin') {
           html += '<div class="card hl"><h2>チェックイン</h2><p>' + hm(t.checkinClose) + ' までに押してください。押さないと1回戦に入れません。</p>' +
+            (me.askSuper
+              ? '<div class="sect"><h3>スーパープレミアムシーズンパスの抽選に参加しますか?</h3>' +
+                '<p class="note">パスの抽選は「いいえ」でエントリーした方への確認です。すでにプレミアムを持っている方でも、スーパープレミアムのコードを使うとスーパープレミアムになります。参加したい場合は「はい」を選んでください。</p>' +
+                '<div style="margin-bottom:14px">' + sel('ck_super', [['', '選んでください'], ['yes', 'はい(スーパーの抽選に参加する)'], ['no', 'いいえ']], '') + '</div></div>'
+              : '') +
             '<button class="btn big block" data-act="checkin"' + dis() + '>チェックインする</button></div>';
         } else if (ph === 'live') {
           html += '<div class="card warn"><h2>チェックインできませんでした</h2><p>参加したい場合は Discord で運営に連絡してください。</p></div>';
@@ -944,7 +949,7 @@ var BOOT = (function () {
         var isSub = mt.opponent.isSub;
         html += '<div class="card hl"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">' + (mt.isDecider ? h(mt.slotLabel) : '第' + r.n + '回戦 <span class="muted small">/ 全' + v.totalRounds + '回戦</span>') + '</h2>' +
           '</div>' +
-          '<div class="opp"><div class="vs">VS</div><div class="nm">' + h(mt.opponent.name) + '</div>' + (isSub && mt.opponent.name !== '代打' ? '<span class="chip m">代打</span>' : '') + '</div>';
+          '<div class="opp"><div class="vs">VS</div><div class="nm">' + h(mt.opponent.name) + '</div>' + (isSub && mt.opponent.name !== '代打' ? '<span class="chip m">代打</span>' : '') + (mt.opponent.isStaff ? '<span class="chip m">運営</span>' : '') + '</div>';
         if (!isSub) {
           html += '<p class="note center">' + hm(r.startedAt) + ' 開始 · 相手が ' + hm(r.forfeitAt) + ' までに来ない場合は、運営が不戦勝にします</p>';
         }
@@ -996,17 +1001,25 @@ var BOOT = (function () {
       '<div><label>連絡先の名前</label>' + inp('a_contact', { max: 40 }) + '</div>' +
       '<div><label>パス抽選</label>' + sel('a_pass', [['', '選んでください'], ['yes', 'はい'], ['no', 'いいえ']], '') + '</div></div>' +
       '<div class="row" style="margin-top:12px"><button class="btn" type="submit"' + dis() + '>追加</button></div></form></div>';
+    html += '<div class="card"><h2>運営プレイヤー</h2>' +
+      '<p class="note">登録しておくと、<b>チェックイン済みの人数が奇数なら自動で入り、偶数なら入りません</b>(チェックイン時のキャンセルなどで人数が変わっても、1回戦の組み合わせを作るたびに切り替わります)。入ったときは1回戦から普通に対戦します。順位・優勝/準優勝・賞品・抽選・アンケートの対象外です。1回戦のあとは入れ替えません。当日の棄権で奇数になったときは、これまでどおり「代打」が自動で入ります。</p>' +
+      (g.staff && g.staff.exists
+        ? '<p><b>登録中: ' + h(g.staff.name) + '</b> ' + (g.staff.active ? '<span class="chip g">いま組み合わせに入っています(チェックイン済み ' + g.realCheckedInCount + '人=奇数)</span>' : '<span class="chip m">いまは入っていません(チェックイン済み ' + g.realCheckedInCount + '人)</span>') + '</p>' +
+          '<p class="note">やめるときは、下の一覧で状態を「キャンセル」にしてください。</p>'
+        : '<form data-form="gmaddstaff"><div class="row"><div style="flex:1;min-width:180px"><label>名前</label>' + inp('st_name', { max: 30 }) + '</div>' +
+          '<button class="btn" type="submit"' + dis() + '>運営プレイヤーを登録</button></div></form>') + '</div>';
     html += '<div class="card"><h2>エントリー一覧(' + g.players.length + ')</h2>' +
       '<div style="overflow-x:auto"><table class="tbl"><tr><th class="n">#</th><th>ユーザーネーム</th><th>連絡先</th><th>パス</th><th>状態</th><th class="n">成績</th><th>エントリー</th><th></th></tr>';
     g.players.slice().sort(function (a, c) { return (a.enteredAt - c.enteredAt) || (a.id < c.id ? -1 : 1); }).forEach(function (p, i) {
-      html += '<tr class="' + (p.status === 'cancelled' ? 'off' : '') + '"><td class="n">' + (i + 1) + '</td><td>' + h(p.name) + (p.isSub ? ' <span class="chip m">代打</span>' : '') +
+      html += '<tr class="' + (p.status === 'cancelled' ? 'off' : '') + '"><td class="n">' + (i + 1) + '</td><td>' + h(p.name) + (p.isSub ? ' <span class="chip m">代打</span>' : '') + (p.isStaff ? ' <span class="chip m">運営</span>' : '') +
+        (p.noLottery && !p.isStaff ? ' <span class="chip y">抽選対象外</span>' : '') +
         (p.note === 'dummy' ? ' <span class="chip y">ダミー</span>' : '') + '</td>' +
-        '<td>' + h(p.contactType) + ': ' + h(p.contact) + '</td><td>' + h(p.pass) + '</td><td>' +
+        '<td>' + (p.isStaff ? '' : h(p.contactType) + ': ' + h(p.contact)) + '</td><td>' + h(p.pass) + (p.pass === 'いいえ' && p.superLottery ? '<br><span class="note">スーパー: ' + h(p.superLottery) + '</span>' : '') + '</td><td>' +
         '<select data-change="gmstatus" data-id="' + h(p.id) + '" style="padding:5px 6px;font-size:13px;width:auto">' +
         Object.keys(PSTATUS).map(function (k) { return '<option value="' + k + '"' + (p.status === k ? ' selected' : '') + '>' + PSTATUS[k] + '</option>'; }).join('') + '</select></td>' +
         '<td class="n">' + (p.played ? p.wins + '-' + p.losses + ' ' + sgn(p.score) : '') + '</td>' +
         '<td>' + (p.enteredAt ? mdhm(p.enteredAt) : '') + '</td>' +
-        '<td style="white-space:nowrap"><button class="btn ghost sm" data-act="gmplayeredit" data-id="' + h(p.id) + '">編集</button> <button class="btn ghost sm" data-act="gmplayerdel" data-id="' + h(p.id) + '">削除</button></td></tr>';
+        '<td style="white-space:nowrap">' + (p.isStaff ? '' : '<button class="btn ghost sm" data-act="gmplayeredit" data-id="' + h(p.id) + '">編集</button> ') + '<button class="btn ghost sm" data-act="gmplayerdel" data-id="' + h(p.id) + '">削除</button></td></tr>';
     });
     if (!g.players.length) html += '<tr><td colspan="8" class="muted">まだ誰もエントリーしていません</td></tr>';
     return html + '</table></div></div>';
@@ -1033,7 +1046,7 @@ var BOOT = (function () {
     }
     return '';
   }
-  function nameChip(name, isSub) { return h(name) + (isSub ? ' <span class="chip m">代打</span>' : ''); }
+  function nameChip(name, isSub, isStaff) { return h(name) + (isSub ? ' <span class="chip m">代打</span>' : '') + (isStaff ? ' <span class="chip m">運営</span>' : ''); }
 
   function gmMatchCard(m, g) {
     var resolved = isResolvedState(m.state);
@@ -1083,7 +1096,7 @@ var BOOT = (function () {
   }
 
   function pairNameCell(x) {
-    return nameChip(x.name, x.isSub) + '<div class="note">' + x.wins + '勝 ' + sgn(x.score) + '</div>';
+    return nameChip(x.name, x.isSub, x.isStaff) + '<div class="note">' + x.wins + '勝 ' + sgn(x.score) + '</div>';
   }
 
   function previewCard(g) {
@@ -1224,7 +1237,7 @@ var BOOT = (function () {
     html += '</div>';
     if (g.nextRound === 1) {
       html += '<p class="note" style="margin-top:8px">1回戦を始めると、チェックインしていない人は外れます。チェックインの受付中は、全員が押し終わってから始めてください。</p>';
-      if (g.oddPool) html += '<p class="note">いまチェックイン済みは奇数の ' + g.checkedInCount + ' 人です。1人あまるので、「代打」が自動で入ります。</p>';
+      if (g.oddPool) html += '<p class="note">いまチェックイン済みは奇数の ' + g.checkedInCount + ' 人です。1人あまるので、「代打」が自動で入ります。運営プレイヤーを登録しておくと、奇数のときは代打の代わりに自動で入ります(「参加者」タブ)。</p>';
     }
     html += '</div>';
 
@@ -1243,7 +1256,7 @@ var BOOT = (function () {
 
 
   // ---- 賞品・送付 ----
-  var POOL_LABEL = { pass: 'パス「はい」', all: '全員' };
+  var POOL_LABEL = { pass: 'パス「はい」', super: 'パス「はい」+スーパー希望', all: '全員' };
   function contactRaw(c) { return String(c || '').replace(/^[^:]*:\s*/, ''); }
   function copyBtn(c) { return c ? ' <button class="btn ghost sm" data-act="copy" data-text="' + h(contactRaw(c)) + '">コピー</button>' : ''; }
 
@@ -1256,7 +1269,7 @@ var BOOT = (function () {
       if (nx.eligible > 0) {
         html += '<button class="btn big block" data-act="gmprizenext"' + dis() + '>次を抽選する(' + h(nx.name) + ' / 対象 ' + nx.eligible + '人)</button>';
       } else {
-        html += '<div class="alert orange">「' + h(nx.name) + '」の対象者がいません。' + (nx.pool === 'pass' ? 'パス抽選「はい」の人が、全員すでに当選したか入賞しています。' : '') + '</div>' +
+        html += '<div class="alert orange">「' + h(nx.name) + '」の対象者がいません。' + (nx.pool === 'pass' || nx.pool === 'super' ? 'この賞品の対象の人が、全員すでに当選したか入賞しています。' : '') + '</div>' +
           '<button class="btn" data-act="gmprizeskip"' + dis() + '>この賞品を見送って次へ</button>';
       }
     } else if (lot.ready && lot.done) {
@@ -1501,6 +1514,8 @@ var BOOT = (function () {
       if (!p) return;
       S.draft.pe_name = p.name; S.draft.pe_ctype = p.contactType; S.draft.pe_contact = p.contact;
       S.draft.pe_pass = p.pass === 'はい' ? 'yes' : (p.pass === 'いいえ' ? 'no' : ''); S.draft.pe_note = p.note;
+      S.draft.pe_super = p.superLottery === 'はい' ? 'yes' : (p.superLottery === 'いいえ' ? 'no' : '');
+      S.draft.pe_nolot = p.noLottery ? 'yes' : 'no';
       S.modal = {
         title: '参加者を編集',
         body: function () {
@@ -1508,6 +1523,8 @@ var BOOT = (function () {
             '<label>連絡先の種類</label>' + sel('pe_ctype', [['', '選んでください'], ['Discord', 'Discord'], ['X', 'X']], '') +
             '<label>連絡先の名前</label>' + inp('pe_contact', { max: 40 }) +
             '<label>パス抽選</label>' + sel('pe_pass', [['', '選んでください'], ['yes', 'はい'], ['no', 'いいえ']], '') +
+            '<label>スーパー抽選(パス「いいえ」の人がチェックインのときに答える)</label>' + sel('pe_super', [['', '未回答'], ['yes', 'はい(参加する)'], ['no', 'いいえ']], '') +
+            '<label>抽選に参加しない(参加賞の抽選・アンケート抽選の対象から外す。アンケートには他の人と同じように答えられます)</label>' + sel('pe_nolot', [['no', '参加する'], ['yes', '参加しない(対象外)']], 'no') +
             '<label>メモ</label>' + inp('pe_note', { max: 60 });
         },
         buttons: [{ label: 'やめる', act: 'modalclose', cls: 'ghost' }, { label: '保存', act: 'gmplayersave', id: id }]
@@ -1515,7 +1532,7 @@ var BOOT = (function () {
       render();
     },
     gmplayersave: function (el) {
-      gmRun('gmPlayerSave', { id: el.getAttribute('data-id'), name: dv('pe_name'), contactType: dv('pe_ctype'), contact: dv('pe_contact'), passLottery: dv('pe_pass'), note: dv('pe_note') }, function () {
+      gmRun('gmPlayerSave', { id: el.getAttribute('data-id'), name: dv('pe_name'), contactType: dv('pe_ctype'), contact: dv('pe_contact'), passLottery: dv('pe_pass'), note: dv('pe_note'), superLottery: dv('pe_super'), noLottery: dv('pe_nolot') === 'yes' }, function () {
         S.modal = null; clearDrafts('pe_'); toast('保存しました', 'good');
       });
     },
@@ -1563,7 +1580,11 @@ var BOOT = (function () {
       });
     },
     logout: function () { dropLogin(); },
-    checkin: function () { vrun('checkin', {}, function () { toast('チェックインしました', 'good'); }); },
+    checkin: function () {
+      var me = S.view && S.view.me, sp = dv('ck_super', '');
+      if (me && me.askSuper && !sp) { toast('スーパープレミアムの抽選に参加するかを選んでください', 'err'); return; }
+      vrun('checkin', { superLottery: sp }, function () { delete S.draft.ck_super; toast('チェックインしました', 'good'); });
+    },
     refresh: function () { refreshView().then(function () { toast('更新しました'); }, function () { toast('通信に失敗しました', 'err'); }); },
     copy: function (el) {
       var text = el.getAttribute('data-text') || '';
@@ -1835,6 +1856,9 @@ var BOOT = (function () {
         S.gmPass = pass; S.gm = r; S.offset = r.now - Date.now();
         sstore('dc_gm', pass); delete S.draft.g_pass; render();
       }, function () { S.busy = false; toast('通信に失敗しました', 'err'); render(); });
+    },
+    gmaddstaff: function () {
+      gmRun('gmAddStaff', { name: dv('st_name') }, function () { clearDrafts('st_'); toast('運営プレイヤーを追加しました', 'good'); });
     },
     gmadd: function () {
       gmRun('gmPlayerSave', { name: dv('a_name'), contactType: dv('a_ctype'), contact: dv('a_contact'), passLottery: dv('a_pass') }, function () { clearDrafts('a_'); toast('追加しました', 'good'); });
