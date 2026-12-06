@@ -1276,14 +1276,15 @@ var BOOT = (function () {
     } else if (!lot.ready) {
       html += '<p class="note">優勝・準優勝が決まると、抽選できます。</p>';
     }
-    html += '<div style="overflow-x:auto;margin-top:10px"><table><tr><th class="n">#</th><th>賞品</th><th>対象</th><th>当選者</th></tr>';
+    html += '<div style="overflow-x:auto;margin-top:10px"><table><tr><th class="n">#</th><th>賞品</th><th>対象</th><th>当選者</th><th></th></tr>';
     lot.slots.forEach(function (sl) {
       var w = sl.winner;
       html += '<tr class="' + (sl.sent ? 'sent' : (sl.drawn && !sl.skipped ? 'won' : '')) + '"><td class="n">' + (sl.index + 1) + '</td><td>' + h(sl.name) + '</td><td>' + h(POOL_LABEL[sl.pool] || sl.pool) + '</td><td>' +
-        (w ? '<b>' + h(w.name) + '</b>' + (sl.sent ? ' <span class="chip g">DM済み</span>' : '') : (sl.skipped ? '<span class="chip">見送り</span>' : '<span class="muted">—</span>')) + '</td></tr>';
+        (w ? '<b>' + h(w.name) + '</b>' + (sl.sent ? ' <span class="chip g">DM済み</span>' : '') : (sl.skipped ? '<span class="chip">見送り</span>' : '<span class="muted">—</span>')) + '</td><td>' +
+        (w && lot.ready ? '<button class="btn ghost sm" data-act="gmprizeredo" data-index="' + sl.index + '" data-id="' + h(w.id) + '"' + dis() + '>引き直す</button>' : '') + '</td></tr>';
     });
     html += '</table></div>';
-    html += '<p class="note" style="margin-top:8px">優勝・準優勝の人と、すでに当たった人は対象から外れます。パスの枠は「パス抽選: はい」の人だけです。賞品の内容・本数は、スプレッドシートの「賞品」シートで変えられます(クレジットの本数は「設定」の creditCount)。</p>';
+    html += '<p class="note" style="margin-top:8px">「引き直す」は、その枠の当選を取り消して、残りの候補から引き直します(DM送付済みでもできます。取り消した人は、その枠の候補に入りません)。優勝・準優勝の人と、すでに当たった人は対象から外れます。パスの枠は「パス抽選: はい」の人だけです。賞品の内容・本数は、スプレッドシートの「賞品」シートで変えられます(クレジットの本数は「設定」の creditCount)。</p>';
     if (lot.drawnCount > 0) html += '<button class="btn ghost sm" data-act="gmprizeundo"' + dis() + '>直前の抽選を取り消す</button>';
     return html + '</div>';
   }
@@ -1723,6 +1724,20 @@ var BOOT = (function () {
       openConfirm('この賞品を見送る', '「' + (lot.next ? lot.next.name : '') + '」は対象者がいないため、当選者なしにして次へ進みます。', '見送る', function () {
         gmRun('gmPrizeSkip', { index: lot.drawnCount }, function () { S.lastDraw = null; toast('見送りました', 'good'); });
       });
+    },
+    gmprizeredo: function (el) {
+      var i = Number(el.getAttribute('data-index'));
+      var sl = S.gm.prizeView.lottery.slots[i];
+      if (!sl || !sl.winner) return;
+      var msg = '「' + sl.name + '」の当選者 ' + sl.winner.name + ' さんを取り消して、残りの候補(' + sl.redoPool + '人)から引き直します。' +
+        (sl.sent ? '\nすでにDM送付済みです。引き直した新しい当選者には、あらためてDMが必要です。' : '') +
+        '\n取り消した人は、この枠の引き直しの候補には入りません。';
+      openConfirm('当選を引き直す', msg, '引き直す', function () {
+        gmRun('gmPrizeRedo', { index: i, id: sl.winner.id }, function (r) {
+          S.lastDraw = r.extra || null;
+          if (r.extra) toast('新しい当選: ' + r.extra.name + ' さん(' + r.extra.prize + ')', 'good');
+        });
+      }, 'red');
     },
     gmprizeundo: function () {
       openConfirm('直前の抽選を取り消す', '直前に抽選した1件を取り消します(DM送付済みのものは取り消せません)。', '取り消す', function () {
